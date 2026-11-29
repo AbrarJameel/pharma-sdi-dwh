@@ -11,4 +11,4 @@
 
 **Demo video – Milestone 1:** [Watch on Google Drive](https://drive.google.com/file/d/1MtFXZ5AStiq-OhJRx97FTPJOgQ9o_z7l/view?usp=sharing)
 
-**Demo video – Milestone 2 (BI):** _link to be added_
+**Demo video – Milestone 2 (BI):** [Watch on Google Drive](https://drive.google.com/file/d/1WtenzEDszIKYSrhNBbbocfUaDVcngTEM/view?usp=sharing)

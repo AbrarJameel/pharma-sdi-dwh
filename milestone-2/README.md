@@ -95,4 +95,4 @@ and the contents of `data/landing|archive|stream_buffer|lake`.
 ## Group & demo video
 * Abrar Jameel Khatri (ERP 36241) · Muhammad Taqi Salehi (ERP 36235) - see GROUP_MEMBERS.md
 * Demo video – Milestone 1 (up to query layer): [Watch on Google Drive](https://drive.google.com/file/d/1MtFXZ5AStiq-OhJRx97FTPJOgQ9o_z7l/view?usp=sharing)
-* Demo video – Milestone 2 (BI layer, refreshed twice): _link to be added_
+* Demo video – Milestone 2 (BI layer, refreshed twice): [Watch on Google Drive](https://drive.google.com/file/d/1WtenzEDszIKYSrhNBbbocfUaDVcngTEM/view?usp=sharing)

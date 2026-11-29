@@ -29,7 +29,25 @@ def links():
                          ("C Fast/slow movers", "sdi-bi-c"))]
 
 
+# one colour per channel on every BI panel (donut, bars, lines): Retail green, Hospital yellow, E-commerce blue
+CHANNEL_COLOURS = {"Retail": "green", "pharmacy": "green", "Hospital": "yellow", "hospital": "yellow", "E-commerce": "blue"}
+
+
+def style(p):
+    ov = p["fieldConfig"]["overrides"]
+    for name, colour in CHANNEL_COLOURS.items():
+        ov.append({"matcher": {"id": "byName", "options": name},
+                   "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": colour}}]})
+    # year labels on the x axis are text, not currency / percent
+    ov.append({"matcher": {"id": "byName", "options": "year"}, "properties": [{"id": "unit", "value": "string"}]})
+    return p
+
+
 def bi(uid, title, panels, vars_=(), desc=""):
+    panels = [style(p) if p["type"] in ("barchart", "piechart", "timeseries") else p for p in panels]
+    for p in panels:          # stat tiles also show text values (e.g. "Data as of" = '2025-12-31'), not only numbers
+        if p["type"] == "stat":
+            p["options"]["reduceOptions"]["fields"] = "/.*/"
     d = dashboard(uid, title, panels, time_from="now-4y", desc=desc)
     d["tags"] = ["dawh", "sdi", "phase1", "bi"]
     d["links"] = links()

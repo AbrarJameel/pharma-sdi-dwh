@@ -54,14 +54,14 @@ def build():
             "Every BI panel's SQL is also benchmarked by the query layer (all &lt; 50 ms on the serving layer).")]
     # ------------------------------------------------------------------ page 2
     s += [PageBreak(), P("3. Dashboard 5 - Executive overview", H1),
-          img(IMG / "bi_overview.png", W, 12.2 * cm),
+          img(IMG / "gf_bi_overview.png", W, 12.2 * cm),
           P("<b>Story.</b> Eight KPI tiles answer the C-suite question in one glance: $7.07M net sales, 23.38 % gross margin, 93.98 % hospital "
             "forecast accuracy, 92.65 % fill rate and 2,906 unfulfilled packs over 42 months, with data as of 30-Jun-2026 after refresh R2. The "
-            "monthly trend shows steady growth; the shaded area marks the two quarters added by refresh 1 and 2 (the January spikes in the source "
+            "monthly trend now runs to Jun-2026, the two quarters added by refresh 1 and 2 (the December/January spikes in the source "
             "are year-end lot postings). The refresh bar chart and table prove each refresh appended a quarter (+$0.54M, +$0.56M) without touching "
             "history. Diabetes and respiratory medicines earn 51 % of revenue. The <b>shortage watchlist</b> joins sales and hospital stock: six "
             "medicines, mostly pain / cardiovascular generics, are below one month of hospital cover (red), and five are on watch (amber) because "
-            "demand overshoots forecast or cover is falling fast, Semaglutide most of all (cover 2.5 → 1.7 months, dot = 6 months ago)."),
+            "demand overshoots forecast or cover is falling fast, Semaglutide most of all (demand 1.32× forecast; cover 1.66 months vs 2.49 six months ago)."),
           P("<b>How it solves SDI:</b> the overview is the single trusted view that did not exist. It combines sales and demand on conformed "
             "keys, and it turns stock data into a ranked action list instead of a report to interpret.", BODY),
           Spacer(1, 2),
@@ -71,24 +71,24 @@ def build():
                 colWidths=[W * 0.62, W * 0.38])]
     # ------------------------------------------------------------------ page 3
     s += [PageBreak(), P("4. Dashboard A - Hospital forecast vs actual consumption &amp; unfulfilled demand", H1),
-          img(IMG / "bi_a_hospital.png", W, 12.8 * cm),
+          img(IMG / "gf_bi_a.png", W, 12.8 * cm),
           P("<b>Metrics.</b> Forecast accuracy = 1 − Σ|forecast − consumed| ÷ Σconsumed (WMAPE); actual/forecast ratio; fill rate = Σreceived ÷ "
             "Σrequested; unfulfilled packs and stockout days; emergency requests %; months of cover = closing stock ÷ monthly consumption. "
             "Filters: year, disease category. Below the charts: a hospital scorecard (accuracy, bias, fill, emergency %, wastage %, unfulfilled) "
             "and the full watchlist table."),
           P("<b>Story.</b> Hospitals forecast well and consistently (93.7-94.2 % accuracy at every hospital), but forecasts are systematically "
-            "about 1 % <i>low</i> (bias −1.05 %): the orange actual line sits just above the blue forecast line almost every month. Unmet demand "
+            "about 1 % <i>low</i> (bias −1.05 %): the yellow actual-consumption line sits just above the green forecast line almost every month. Unmet demand "
             "is small (4.4 packs per 10,000 consumed, service level 99.96 %) but highly concentrated: Pacific University Hospital accounts for "
             "43 % of unfulfilled packs and the four academic medical centres for 86 %, while four community / specialty hospitals had none. By "
             "disease, pain &amp; inflammatory medicines account for 49 %. Unfulfilled demand per quarter rose through 2025 (peak Q4-2025, 460 "
-            "packs) and is lower in the two refreshed quarters. The Semaglutide panel shows the Q2-2026 supply shortage in the refreshed data: "
-            "demand ran 32 % above forecast while deliveries were capped, and stock cover fell from 3.4 to 1.7 months. Safety stock has absorbed "
+            "packs) and is lower in the two refreshed quarters. The watchlist table shows the Q2-2026 Semaglutide supply shortage injected by refresh 2: "
+            "demand ran 32 % above forecast while deliveries were capped, and stock cover fell from 3.4 months (after R1) to 1.7 months. Safety stock has absorbed "
             "it so far, so the dashboard gives an <i>early</i> warning before a stockout happens."),
           P("<b>Decisions:</b> (1) apply a ~1 % upward bias correction to hospital forecasts; (2) raise safety stock for pain &amp; inflammatory "
             "SKUs at the four academic centres only, not across the network; (3) expedite and allocate Semaglutide from the new supplier.", BODY)]
     # ------------------------------------------------------------------ page 4
     s += [PageBreak(), P("5. Dashboard B - Channel revenue split &amp; gross margin", H1),
-          img(IMG / "bi_b_channels.png", W, 9.4 * cm),
+          img(IMG / "gf_bi_b.png", W, 9.4 * cm),
           P("<b>Story.</b> In 2025, Retail (chain + independent stores) earned 61 % of net sales, hospital pharmacies 22 % and e-commerce 17 %. "
             "Gross margin is 23.3-23.4 % in <i>every</i> channel and year, so channel mix does not dilute margin. E-commerce is the fastest-growing "
             "channel (+21 % 2023 → 2025), which makes it the place to invest. The real margin lever is promotions: full-price sales earn 24.2 % "
@@ -96,7 +96,7 @@ def build():
             "a promotion. The discounts buy no extra volume. The Northeast is the largest region (44 % of sales). <b>Decision:</b> invest in "
             "e-commerce fulfilment, cut ONLINE10 to 5 %, and A/B-test promotions before relaunching."),
           P("6. Dashboard C - Top-10 fast vs slow-moving medicines by therapeutic class", H1),
-          img(IMG / "bi_c_movers.png", W, 9.0 * cm),
+          img(IMG / "gf_bi_c.png", W, 9.0 * cm),
           P("<b>Story.</b> Velocity = (pharmacy units + hospital consumption) ÷ 90 days, refreshed with every load. The fast movers are pain and "
             "cardiovascular generics driven by hospital use (Colchicine 167, Pregabalin 139, Ipratropium 138 units/day); NSAIDs are the fastest "
             "class. These are the same SKUs that appear on the critical watchlist, so fast movers need short review cycles and high safety stock. "
@@ -119,8 +119,8 @@ def build():
             "stores. (2) Velocity uses a rolling 90-day window ending at the latest loaded date. (3) Months of cover uses the hospital stock in "
             "file 06; warehouse stock (file 04) is modelled in Phase 2. (4) Watchlist rules: critical &lt; 1 month cover; watch = 3-month demand "
             "&gt; 115 % of forecast or cover down &gt; 30 % in 6 months. (5) 2026 data is synthetic (oversampling generator, documented in "
-            "Oversampling.Report); shortage, price-rise and launch scenarios were injected to test that the BI detects them. (6) Grafana images "
-            "in this report are rendered from the same panel SQL on the run-of-record data.", BODY),
+            "Oversampling.Report); shortage, price-rise and launch scenarios were injected to test that the BI detects them. (6) Dashboard images "
+            "are screenshots of our Grafana deployment (Docker) after refresh R2, taken on 29-Nov-2026.", BODY),
           P("<b>Deliverables:</b> SDI.Excel.BI.xlsx (40 sheets, 805 live formulas, native charts) · code repository (Airflow DAGs, gold SQL, "
             "BI dashboards as code, reset script) · demo video (link in README.md and GROUP_MEMBERS.md) · GROUP_MEMBERS.md.", SMALL)]
     doc.build(s, onFirstPage=footer, onLaterPages=footer)

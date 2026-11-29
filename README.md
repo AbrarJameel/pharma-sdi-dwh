@@ -10,7 +10,7 @@ Automated DWH + BI pipeline for a pharmaceutical cold supply chain, orchestrated
 | Milestone | Scope | Report | Excel | Demo video |
 |---|---|---|---|---|
 | [**Milestone 1**](milestone-1) | SDI up to the analytical query layer (4 DE dashboards) | [Phase.1.Report.pdf](milestone-1/docs/Phase.1.Report.pdf) | [SDI.Excel.xlsx](milestone-1/docs/SDI.Excel.xlsx) | [Watch](https://drive.google.com/file/d/1MtFXZ5AStiq-OhJRx97FTPJOgQ9o_z7l/view?usp=sharing) |
-| [**Milestone 2**](milestone-2) | SDI up to the BI layer, refreshed twice (4 DE + 4 BI dashboards) | [Phase.1.BI.Report.pdf](milestone-2/docs/Phase.1.BI.Report.pdf) | [SDI.Excel.BI.xlsx](milestone-2/docs/SDI.Excel.BI.xlsx) | _link to be added_ |
+| [**Milestone 2**](milestone-2) | SDI up to the BI layer, refreshed twice (4 DE + 4 BI dashboards) | [Phase.1.BI.Report.pdf](milestone-2/docs/Phase.1.BI.Report.pdf) | [SDI.Excel.BI.xlsx](milestone-2/docs/SDI.Excel.BI.xlsx) | [Watch](https://drive.google.com/file/d/1WtenzEDszIKYSrhNBbbocfUaDVcngTEM/view?usp=sharing) |
 
 Milestone 2 builds on Milestone 1: its folder contains the full pipeline plus the BI layer
 (15 gold tables, Postgres serving layer, 4 Grafana BI dashboards).
