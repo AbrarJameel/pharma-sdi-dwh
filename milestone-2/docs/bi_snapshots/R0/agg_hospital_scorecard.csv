@@ -1,0 +1,37 @@
+hospital_id,hospital_name,hospital_type,region,year,forecast_packs,consumed_packs,actual_to_forecast_ratio,forecast_accuracy_pct,forecast_bias_pct,fill_rate_pct,emergency_request_pct,wastage_pct,unfulfilled_packs,stockout_days
+HOSP002,Mercy Regional Hospital,General Hospital,Northeast,2023,130524,131965,1.011,94.14,-1.09,92.85,1.97,0.103,0,0
+HOSP007,Texas Central Hospital,General Hospital,South,2023,165479,167669,1.013,93.98,-1.31,92.65,2.17,0.072,33,2
+HOSP009,Pacific University Hospital,Academic Medical Center,West,2023,262630,264253,1.006,94.18,-0.61,92.95,1.66,0.067,42,2
+HOSP012,Coastal Care Hospital,Community Hospital,South,2023,76080,77114,1.014,94.1,-1.34,92.29,1.84,0.149,0,0
+HOSP010,Desert Valley Hospital,Community Hospital,West,2023,89648,90436,1.009,94.21,-0.87,92.92,1.69,0.124,0,0
+HOSP001,University Medical Center,Academic Medical Center,Northeast,2024,199929,203129,1.016,93.87,-1.58,92.62,2.21,0.062,226,16
+HOSP003,Metro Specialty Institute,Specialty Hospital,Northeast,2024,87895,88899,1.011,94.2,-1.13,92.91,1.67,0.151,0,0
+HOSP004,New England Teaching Hospital,Academic Medical Center,Northeast,2024,178887,181026,1.012,94.23,-1.18,92.73,2.04,0.071,182,10
+HOSP006,Great Lakes Medical Center,General Hospital,Midwest,2024,176929,178081,1.007,94.56,-0.65,92.66,1.52,0.082,0,0
+HOSP008,Gulf Coast Medical Center,Academic Medical Center,South,2024,213578,215637,1.01,94.29,-0.95,92.49,1.74,0.062,56,4
+HOSP011,Southeast Regional Medical Center,General Hospital,South,2024,178189,180644,1.014,94.34,-1.36,92.49,1.89,0.071,0,0
+HOSP005,Lakeside Community Hospital,Community Hospital,Midwest,2024,74645,75897,1.017,93.9,-1.65,92.52,2.12,0.111,0,0
+HOSP002,Mercy Regional Hospital,General Hospital,Northeast,2025,139633,141675,1.015,93.9,-1.44,92.92,2.09,0.095,41,8
+HOSP009,Pacific University Hospital,Academic Medical Center,West,2025,283231,286871,1.013,94.14,-1.27,92.58,1.91,0.064,533,35
+HOSP012,Coastal Care Hospital,Community Hospital,South,2025,81461,82478,1.012,94.19,-1.23,92.25,1.97,0.14,0,0
+HOSP010,Desert Valley Hospital,Community Hospital,West,2025,95400,96676,1.013,93.51,-1.32,92.71,2.22,0.136,0,0
+HOSP007,Texas Central Hospital,General Hospital,South,2025,177308,178495,1.007,94.21,-0.67,93.07,1.8,0.072,47,4
+HOSP001,University Medical Center,Academic Medical Center,Northeast,2023,193588,196046,1.013,94.1,-1.25,92.98,1.97,0.077,0,0
+HOSP003,Metro Specialty Institute,Specialty Hospital,Northeast,2023,85097,86245,1.013,94.24,-1.33,92.26,2.02,0.158,0,0
+HOSP004,New England Teaching Hospital,Academic Medical Center,Northeast,2023,172240,174643,1.014,93.9,-1.38,92.84,2.14,0.088,0,0
+HOSP005,Lakeside Community Hospital,Community Hospital,Midwest,2023,71948,72824,1.012,94.24,-1.2,92.61,1.88,0.107,0,0
+HOSP006,Great Lakes Medical Center,General Hospital,Midwest,2023,171865,174015,1.013,94.12,-1.24,92.57,1.82,0.079,0,0
+HOSP008,Gulf Coast Medical Center,Academic Medical Center,South,2023,205932,206483,1.003,94.56,-0.27,92.42,1.44,0.081,225,10
+HOSP011,Southeast Regional Medical Center,General Hospital,South,2023,173574,175722,1.012,94.06,-1.22,92.56,1.94,0.082,0,0
+HOSP002,Mercy Regional Hospital,General Hospital,Northeast,2024,135193,136574,1.01,94.24,-1.01,92.44,1.86,0.08,17,3
+HOSP007,Texas Central Hospital,General Hospital,South,2024,173444,175401,1.011,94.08,-1.12,92.6,1.86,0.077,62,5
+HOSP009,Pacific University Hospital,Academic Medical Center,West,2024,274293,277131,1.01,93.73,-1.02,92.72,2.31,0.068,522,20
+HOSP012,Coastal Care Hospital,Community Hospital,South,2024,78632,79564,1.012,94.17,-1.17,92.92,1.88,0.136,0,0
+HOSP010,Desert Valley Hospital,Community Hospital,West,2024,92188,93685,1.016,94.1,-1.6,92.54,1.95,0.142,0,0
+HOSP001,University Medical Center,Academic Medical Center,Northeast,2025,207060,208659,1.008,94.08,-0.77,92.63,1.99,0.061,158,12
+HOSP004,New England Teaching Hospital,Academic Medical Center,Northeast,2025,185206,186789,1.009,94.33,-0.85,93,1.64,0.078,14,2
+HOSP006,Great Lakes Medical Center,General Hospital,Midwest,2025,184457,185429,1.005,94.13,-0.52,92.68,1.78,0.07,80,5
+HOSP008,Gulf Coast Medical Center,Academic Medical Center,South,2025,219334,220788,1.007,94.31,-0.66,92.46,1.67,0.061,303,18
+HOSP011,Southeast Regional Medical Center,General Hospital,South,2025,187280,189576,1.012,94.3,-1.21,92.56,1.9,0.063,22,3
+HOSP003,Metro Specialty Institute,Specialty Hospital,Northeast,2025,90423,91366,1.01,94.36,-1.03,92.55,1.77,0.148,0,0
+HOSP005,Lakeside Community Hospital,Community Hospital,Midwest,2025,76932,77621,1.009,94.02,-0.89,92.82,2.04,0.169,0,0

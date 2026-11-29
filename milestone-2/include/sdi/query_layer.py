@@ -1,0 +1,122 @@
+"""Analytical Query Layer & Query Optimisation.
+
+Every dashboard widget has up to three implementations, timed with a time.perf_counter() wrapper:
+  raw star join     - fact + dimensions on DuckDB (columnar scan, zone-map pruning on date-ordered fact)
+  pre-aggregated    - DuckDB gold summary table (rebuilt after each load)
+  materialized view - Postgres serving MV / indexed table (what Grafana actually hits)
+Results go to ops.query_log -> execution time per widget, daily active query count, error rate.
+"""
+from __future__ import annotations
+
+import random
+import time
+import uuid
+from datetime import datetime, timezone
+
+from sdi import config
+from sdi.db import duck, pg_conn
+
+SALES_JOIN = """FROM dwh.fact_pharmacy_sales f JOIN dwh.dim_date d ON d.date_key=f.sales_date_key
+  JOIN dwh.dim_medicine m ON m.medicine_key=f.medicine_key JOIN dwh.dim_pharmacy p ON p.pharmacy_key=f.pharmacy_key
+  JOIN dwh.dim_sales_profile sp ON sp.sales_profile_key=f.sales_profile_key"""
+CH = "CASE WHEN sp.sales_channel='Ecommerce' THEN 'E-commerce' WHEN p.pharmacy_type='Hospital Pharmacy' THEN 'Hospital' ELSE 'Retail' END"
+DEM_JOIN = """FROM dwh.fact_hospital_demand f JOIN dwh.dim_date d ON d.date_key=f.demand_month_key
+  JOIN dwh.dim_hospital h ON h.hospital_key=f.hospital_key JOIN dwh.dim_medicine m ON m.medicine_key=f.medicine_key"""
+
+WIDGETS = [
+    {"widget": "KPI tiles (net sales, GM%, units)",
+     "raw": f"SELECT sum(net_sales_amount_usd), 100*sum(gross_margin_usd)/sum(net_sales_amount_usd), sum(quantity_sold_packs) {SALES_JOIN}",
+     "agg": "SELECT net_sales_usd, gross_margin_pct, units_sold FROM gold.agg_kpi_snapshot",
+     "pg": "SELECT net_sales_usd, gross_margin_pct, units_sold FROM mart_serving.agg_kpi_snapshot"},
+    {"widget": "Channel revenue split & GM% by quarter",
+     "raw": f"SELECT d.year, d.quarter_name, {CH} ch, sum(net_sales_amount_usd), 100*sum(gross_margin_usd)/sum(net_sales_amount_usd) {SALES_JOIN} GROUP BY ALL",
+     "agg": "SELECT year, quarter_name, channel_group, net_sales_usd, gross_margin_pct FROM gold.agg_channel_summary",
+     "pg": "SELECT year, quarter_name, channel_group, net_sales_usd, gross_margin_pct FROM mart_serving.mv_channel_quarter"},
+    {"widget": "Monthly net sales trend by channel",
+     "raw": f"SELECT d.month_start_date, {CH} ch, sum(net_sales_amount_usd) {SALES_JOIN} GROUP BY ALL ORDER BY 1",
+     "agg": "SELECT month_start_date, channel_group, sum(net_sales_usd) FROM gold.agg_sales_monthly GROUP BY ALL ORDER BY 1",
+     "pg": "SELECT month_start_date, channel_group, net_sales_usd FROM mart_serving.mv_monthly_trend ORDER BY 1"},
+    {"widget": "Hospital forecast vs actual ratio (monthly)",
+     "raw": f"SELECT d.month_start_date, sum(consumed_quantity_packs)/sum(forecast_demand_packs), 1-sum(forecast_abs_error_packs)/sum(consumed_quantity_packs) {DEM_JOIN} GROUP BY 1 ORDER BY 1",
+     "agg": "SELECT month_start_date, actual_to_forecast_ratio, forecast_accuracy_pct FROM gold.agg_forecast_accuracy ORDER BY 1",
+     "pg": "SELECT month_start_date, actual_to_forecast_ratio, forecast_accuracy_pct FROM mart_serving.agg_forecast_accuracy ORDER BY 1"},
+    {"widget": "Forecast vs actual by hospital",
+     "raw": f"SELECT h.hospital_name, d.year, sum(forecast_demand_packs), sum(consumed_quantity_packs), sum(unfulfilled_demand_packs) {DEM_JOIN} GROUP BY ALL",
+     "agg": "SELECT hospital_name, year, sum(forecast_packs), sum(consumed_packs), sum(unfulfilled_packs) FROM gold.agg_hospital_monthly GROUP BY ALL",
+     "pg": "SELECT hospital_name, year, forecast_packs, consumed_packs, unfulfilled_packs FROM mart_serving.mv_forecast_vs_actual_hospital"},
+    {"widget": "Unfulfilled demand by medicine",
+     "raw": f"SELECT m.generic_name, sum(unfulfilled_demand_packs) u, sum(stockout_days) {DEM_JOIN} GROUP BY 1 ORDER BY u DESC LIMIT 15",
+     "agg": "SELECT generic_name, sum(unfulfilled_packs) u, sum(stockout_days) FROM gold.agg_unfulfilled_by_medicine GROUP BY 1 ORDER BY u DESC LIMIT 15",
+     "pg": "SELECT generic_name, sum(unfulfilled_packs) u, sum(stockout_days) FROM mart_serving.agg_unfulfilled_by_medicine GROUP BY 1 ORDER BY u DESC LIMIT 15"},
+    {"widget": "Top-10 fast vs slow movers (90 days)",
+     "raw": f"""SELECT m.generic_name, m.therapeutic_class, sum(quantity_sold_packs) u {SALES_JOIN}
+               WHERE d.full_date > (SELECT max(full_date) FROM dwh.dim_date dd JOIN dwh.fact_pharmacy_sales ff ON ff.sales_date_key=dd.date_key) - 90
+               GROUP BY ALL ORDER BY u DESC""",
+     "agg": "SELECT generic_name, therapeutic_class, total_units_per_day, velocity_class FROM gold.agg_medicine_velocity ORDER BY velocity_rank",
+     "pg": "SELECT generic_name, therapeutic_class, total_units_per_day, velocity_class FROM mart_serving.agg_medicine_velocity ORDER BY velocity_rank"},
+    {"widget": "Drill-across: sales vs hospital demand",
+     "raw": f"""WITH s AS (SELECT d.month_start_date mo, m.medicine_id, sum(quantity_sold_packs) u {SALES_JOIN} GROUP BY ALL),
+                     h AS (SELECT d.month_start_date mo, m.medicine_id, sum(consumed_quantity_packs) c {DEM_JOIN} GROUP BY ALL)
+                SELECT * FROM s FULL JOIN h USING (mo, medicine_id)""",
+     "agg": "SELECT * FROM gold.agg_sales_vs_demand",
+     "pg": "SELECT * FROM mart_serving.agg_sales_vs_demand"},
+    {"widget": "BI: hospital scorecard",
+     "raw": f"SELECT h.hospital_name, d.year, 1-sum(forecast_abs_error_packs)/sum(consumed_quantity_packs), sum(received_quantity_packs)/sum(requested_quantity_packs), sum(unfulfilled_demand_packs) {DEM_JOIN} GROUP BY ALL",
+     "agg": "SELECT hospital_name, year, forecast_accuracy_pct, fill_rate_pct, unfulfilled_packs FROM gold.agg_hospital_scorecard",
+     "pg": "SELECT hospital_name, year, forecast_accuracy_pct, fill_rate_pct, unfulfilled_packs FROM mart_serving.agg_hospital_scorecard"},
+    {"widget": "BI: promotion effect on margin",
+     "raw": f"SELECT sp.promotion_code, 100*sum(gross_margin_usd)/sum(net_sales_amount_usd) {SALES_JOIN} GROUP BY 1",
+     "agg": "SELECT promotion_code, 100*sum(gross_margin_usd)/sum(net_sales_usd) FROM gold.agg_promotion_effect GROUP BY 1",
+     "pg": "SELECT promotion_code, 100*sum(gross_margin_usd)/sum(net_sales_usd) FROM mart_serving.agg_promotion_effect GROUP BY 1"},
+    {"widget": "BI: shortage watchlist",
+     "agg": "SELECT * FROM gold.agg_shortage_watchlist WHERE risk_level < '4' ORDER BY risk_level, months_of_cover",
+     "pg": "SELECT * FROM mart_serving.agg_shortage_watchlist WHERE risk_level < '4' ORDER BY risk_level, months_of_cover"},
+    {"widget": "Drill-through: single transaction lookup",
+     "raw": "SELECT * FROM dwh.fact_pharmacy_sales WHERE sales_transaction_id = 'SALE-000250000'"},
+]
+
+
+def ensure_indexes() -> None:
+    """ART index for point look-ups (drill-through); scans rely on zone maps of the date-ordered fact."""
+    con = duck()
+    con.execute("CREATE INDEX IF NOT EXISTS ix_fact_sales_txn ON dwh.fact_pharmacy_sales (sales_transaction_id)")
+    con.execute("CREATE INDEX IF NOT EXISTS ix_dim_med_id ON dwh.dim_medicine (medicine_id)")
+    con.close()
+
+
+def run_benchmark(refresh_no: int | None = None, reps: int | None = None) -> dict:
+    reps = reps or config.QUERY_REPETITIONS
+    run_id = f"qbench_{datetime.now(timezone.utc):%Y%m%dT%H%M%S}_{uuid.uuid4().hex[:6]}"
+    rng = random.Random()
+    dcon = duck(read_only=True)
+    logs = []
+    for w in WIDGETS:
+        for variant, engine, key in (("raw star join", "duckdb", "raw"), ("pre-aggregated", "duckdb", "agg"),
+                                     ("materialized view / indexed", "postgres", "pg")):
+            sql = w.get(key)
+            if not sql:
+                continue
+            for _ in range(reps):
+                q = sql
+                if rng.random() < config.QUERY_FAULT_INJECTION:   # observability test: broken widget query
+                    q = sql.replace("SELECT", "SELECT missing_column,", 1)
+                started = datetime.now(timezone.utc)
+                t0 = time.perf_counter()
+                status, err, n = "SUCCESS", None, 0
+                try:
+                    if engine == "duckdb":
+                        n = len(dcon.execute(q).fetchall())
+                    else:
+                        with pg_conn() as c, c.cursor() as cur:
+                            cur.execute(q); n = len(cur.fetchall())
+                except Exception as exc:
+                    status, err = "FAILED", str(exc).splitlines()[0][:300]
+                logs.append((run_id, refresh_no, w["widget"], key, engine, variant, started,
+                             round((time.perf_counter() - t0) * 1000, 3), n, status, err))
+    dcon.close()
+    with pg_conn() as c, c.cursor() as cur:
+        cur.executemany("""INSERT INTO ops.query_log (run_id, refresh_no, widget, query_name, engine, variant, started_at,
+                           duration_ms, rows_returned, status, error_msg) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", logs)
+    failed = sum(1 for x in logs if x[9] == "FAILED")
+    return {"run_id": run_id, "queries": len(logs), "failed": failed,
+            "error_rate_pct": round(100 * failed / max(len(logs), 1), 2)}

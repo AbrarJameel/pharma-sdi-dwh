@@ -1,0 +1,64 @@
+medicine_id,generic_name,therapeutic_class,disease_category,is_cold_chain,units_90d,net_sales_90d,units_all,active_days,hosp_consumed_90d,pharmacy_units_per_day,total_units_per_day,velocity_rank,rank_in_class,velocity_class
+MED061,Pregabalin,Neuropathic pain agent,Pain and Inflammatory Conditions,f,1418,8496.59,11271,805,13756,15.76,168.6,2,1,Fast mover (top 20%)
+MED043,Lactulose,Osmotic laxative,Gastrointestinal Disease,f,1665,14767.14,15864,1102,6562,18.5,91.41,38,1,Medium mover
+MED028,Amoxicillin,Penicillin antibiotic,Infectious Disease,f,1517,8943.95,16961,1140,6120,16.86,84.86,45,1,Medium mover
+MED055,Paracetamol,Analgesic and antipyretic,Pain and Inflammatory Conditions,f,820,2041.65,9096,1053,8166,9.11,99.84,30,1,Medium mover
+MED014,Bisoprolol,Beta blocker,Cardiovascular Disease,f,1389,6350.00,14710,736,11652,15.43,144.9,7,1,Fast mover (top 20%)
+MED001,Metformin,Biguanide,Diabetes Mellitus,f,1319,3776.17,14059,1090,5959,14.66,80.87,47,1,Medium mover
+MED010,Amlodipine,Calcium-channel blocker,Cardiovascular Disease,f,528,1650.74,5756,962,8431,5.87,99.54,31,1,Medium mover
+MED023,Tiotropium,Long-acting antimuscarinic,Respiratory Disease,f,544,15634.72,11319,884,10924,6.04,127.42,14,1,Medium mover
+MED019,Salbutamol,Short-acting beta-2 agonist,Respiratory Disease,f,1132,12565.97,16250,1105,7996,12.58,101.42,29,1,Medium mover
+MED036,Acyclovir,Antiviral,Infectious Disease,f,578,5431.71,6035,948,5206,6.42,64.27,58,1,Slow mover (bottom 20%)
+MED013,Lisinopril,ACE inhibitor,Cardiovascular Disease,f,1194,4058.62,12513,942,10903,13.27,134.41,12,1,Fast mover (top 20%)
+MED012,Valsartan,Angiotensin II antagonist,Cardiovascular Disease,f,739,4260.19,8753,885,10098,8.21,120.41,16,1,Medium mover
+MED011,Losartan,Angiotensin II antagonist,Cardiovascular Disease,f,706,2941.47,10304,939,8940,7.84,107.18,26,2,Medium mover
+MED024,Montelukast,Leukotriene receptor antagonist,Respiratory Disease,f,776,5866.42,9480,921,11953,8.62,141.43,10,1,Fast mover (top 20%)
+MED059,Celecoxib,Selective COX-2 inhibitor,Pain and Inflammatory Conditions,f,924,5787.20,14138,999,11858,10.27,142.02,8,1,Fast mover (top 20%)
+MED060,Tramadol,Opioid analgesic,Pain and Inflammatory Conditions,f,784,3887.53,7908,992,13249,8.71,155.92,6,1,Fast mover (top 20%)
+MED004,Empagliflozin,SGLT2 inhibitor,Diabetes Mellitus,f,1082,19476.85,16012,1073,7611,12.02,96.59,33,1,Medium mover
+MED005,Dapagliflozin,SGLT2 inhibitor,Diabetes Mellitus,f,496,9053.79,6446,1023,7909,5.51,93.39,35,2,Medium mover
+MED054,Donepezil,Acetylcholinesterase inhibitor,Neurological and Mental Health Conditions,f,1227,9299.87,11240,773,3897,13.63,56.93,62,1,Slow mover (bottom 20%)
+MED002,Gliclazide MR,Sulfonylurea,Diabetes Mellitus,f,1336,8379.87,14434,932,6516,14.84,87.24,42,1,Medium mover
+MED006,Glimepiride,Sulfonylurea,Diabetes Mellitus,f,957,4365.34,8699,822,8757,10.63,107.93,25,2,Medium mover
+MED031,Doxycycline,Tetracycline antibiotic,Infectious Disease,f,796,3948.52,9452,1024,7802,8.84,95.53,34,1,Medium mover
+MED034,Levofloxacin,Fluoroquinolone antibiotic,Infectious Disease,f,1237,10488.21,14713,1088,8911,13.74,112.76,21,1,Medium mover
+MED030,Ciprofloxacin,Fluoroquinolone antibiotic,Infectious Disease,f,810,5295.90,9503,970,7036,9,87.18,43,2,Medium mover
+MED009,Semaglutide,GLP-1 receptor agonist,Diabetes Mellitus,t,217,26040.41,4300,655,5198,2.41,60.17,60,1,Slow mover (bottom 20%)
+MED022,Budesonide/Formoterol,ICS/LABA combination,Respiratory Disease,f,939,25750.85,11698,1042,10506,10.43,127.17,15,1,Medium mover
+MED029,Azithromycin,Macrolide antibiotic,Infectious Disease,f,1445,7911.88,16094,1054,6668,16.06,90.14,39,1,Medium mover
+MED035,Fluconazole,Triazole antifungal,Infectious Disease,f,543,2483.29,8393,987,10114,6.03,118.41,18,1,Medium mover
+MED007,Insulin Glargine,Long-acting insulin,Diabetes Mellitus,t,389,19287.94,5345,936,9485,4.32,109.71,23,1,Medium mover
+MED033,Metronidazole,Nitroimidazole antimicrobial,Infectious Disease,f,499,1954.71,7643,1008,9349,5.54,109.42,24,1,Medium mover
+MED021,Formoterol,Long-acting beta-2 agonist,Respiratory Disease,f,418,8768.77,5821,969,9475,4.64,109.92,22,1,Medium mover
+MED053,Levetiracetam,Antiepileptic,Neurological and Mental Health Conditions,f,853,8911.00,11489,1017,6980,9.48,87.03,44,1,Medium mover
+MED052,Sodium Valproate,Antiepileptic,Neurological and Mental Health Conditions,f,756,5125.22,11619,1024,6817,8.4,84.14,46,2,Medium mover
+MED045,Loperamide,Antipropulsive,Gastrointestinal Disease,f,836,3486.94,8480,945,3905,9.29,52.68,63,1,Slow mover (bottom 20%)
+MED003,Sitagliptin,DPP-4 inhibitor,Diabetes Mellitus,f,991,18730.62,10011,675,6948,11.01,88.21,41,1,Medium mover
+MED049,Duloxetine,SNRI antidepressant,Neurological and Mental Health Conditions,f,1564,13885.61,16232,1005,5390,17.38,77.27,49,1,Medium mover
+MED047,Fluoxetine,SSRI antidepressant,Neurological and Mental Health Conditions,f,1014,4892.51,12689,1119,4627,11.27,62.68,59,1,Slow mover (bottom 20%)
+MED046,Sertraline,SSRI antidepressant,Neurological and Mental Health Conditions,f,930,5101.98,10229,945,4200,10.33,57,61,2,Slow mover (bottom 20%)
+MED048,Escitalopram,SSRI antidepressant,Neurological and Mental Health Conditions,f,717,4290.37,7633,719,5279,7.97,66.62,56,3,Slow mover (bottom 20%)
+MED032,Cefixime,Third-generation cephalosporin,Infectious Disease,f,919,9350.70,9782,1024,8466,10.21,104.28,27,1,Medium mover
+MED063,Allopurinol,Uric-acid production inhibitor,Pain and Inflammatory Conditions,f,611,2863.13,6647,726,7781,6.79,93.24,36,1,Medium mover
+MED027,Acetylcysteine,Mucolytic,Respiratory Disease,f,702,5951.77,7215,722,7391,7.8,89.92,40,1,Medium mover
+MED041,Domperidone,Prokinetic antiemetic,Gastrointestinal Disease,f,905,3545.35,10009,1002,5715,10.06,73.56,52,1,Slow mover (bottom 20%)
+MED026,Ipratropium Bromide,Short-acting antimuscarinic,Respiratory Disease,f,972,13321.89,10424,753,13211,10.8,157.59,5,1,Fast mover (top 20%)
+MED018,Hydrochlorothiazide,Thiazide diuretic,Cardiovascular Disease,f,1030,2822.83,10365,898,7265,11.44,92.17,37,1,Medium mover
+MED042,Ondansetron,5-HT3 antagonist,Gastrointestinal Disease,f,712,4837.89,8457,895,6430,7.91,79.36,48,1,Medium mover
+MED025,Fluticasone Propionate,Inhaled corticosteroid,Respiratory Disease,f,749,15122.55,8552,976,13480,8.32,158.1,4,1,Fast mover (top 20%)
+MED020,Budesonide,Inhaled corticosteroid,Respiratory Disease,f,547,9620.53,6679,940,8276,6.08,98.03,32,2,Medium mover
+MED015,Atorvastatin,Lipid-modifying agent,Cardiovascular Disease,f,673,3599.39,7188,1072,11734,7.48,137.86,11,1,Fast mover (top 20%)
+MED016,Rosuvastatin,Lipid-modifying agent,Cardiovascular Disease,f,599,3911.58,7932,963,12157,6.66,141.73,9,2,Fast mover (top 20%)
+MED044,Mesalazine,Intestinal anti-inflammatory,Gastrointestinal Disease,f,1980,62030.49,18087,990,7309,22,103.21,28,1,Medium mover
+MED038,Esomeprazole,Proton-pump inhibitor,Gastrointestinal Disease,f,1649,9696.36,15290,993,4737,18.32,70.96,55,1,Slow mover (bottom 20%)
+MED037,Omeprazole,Proton-pump inhibitor,Gastrointestinal Disease,f,1362,5671.88,15453,1085,4439,15.13,64.46,57,2,Slow mover (bottom 20%)
+MED039,Pantoprazole,Proton-pump inhibitor,Gastrointestinal Disease,f,1324,6915.72,12011,873,5083,14.71,71.19,53,3,Slow mover (bottom 20%)
+MED040,Famotidine,H2-receptor antagonist,Gastrointestinal Disease,f,934,4552.00,9103,961,5457,10.38,71.01,54,1,Slow mover (bottom 20%)
+MED051,Risperidone,Atypical antipsychotic,Neurological and Mental Health Conditions,f,713,3722.48,7222,725,6222,7.92,77.06,50,1,Medium mover
+MED050,Quetiapine,Atypical antipsychotic,Neurological and Mental Health Conditions,f,683,5780.60,7987,1020,5944,7.59,73.63,51,2,Slow mover (bottom 20%)
+MED056,Ibuprofen,NSAID,Pain and Inflammatory Conditions,f,778,2232.21,8600,1033,9690,8.64,116.31,19,1,Medium mover
+MED058,Naproxen,NSAID,Pain and Inflammatory Conditions,f,741,2996.97,9703,1050,11237,8.23,133.09,13,2,Fast mover (top 20%)
+MED057,Diclofenac Sodium,NSAID,Pain and Inflammatory Conditions,f,369,1255.56,5663,983,10387,4.1,119.51,17,3,Medium mover
+MED008,Insulin Aspart,Rapid-acting insulin,Diabetes Mellitus,t,308,14887.96,4356,895,9932,3.42,113.78,20,1,Medium mover
+MED062,Colchicine,Antigout agent,Pain and Inflammatory Conditions,f,1269,6958.48,12439,839,14696,14.1,177.39,1,1,Fast mover (top 20%)
+MED017,Clopidogrel,Platelet aggregation inhibitor,Cardiovascular Disease,f,839,5907.59,10471,1008,13748,9.32,162.08,3,1,Fast mover (top 20%)

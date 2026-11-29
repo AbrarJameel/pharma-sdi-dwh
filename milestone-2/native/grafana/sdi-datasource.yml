@@ -1,0 +1,11 @@
+# Copy to: C:\Program Files\GrafanaLabs\grafana\conf\provisioning\datasources\
+apiVersion: 1
+datasources:
+  - name: SDI Postgres
+    uid: sdi-pg
+    type: grafana-postgresql-datasource
+    url: localhost:5432
+    user: airflow
+    secureJsonData: { password: airflow }
+    jsonData: { database: pharma_dwh, sslmode: disable, postgresVersion: 1600, timescaledb: false }
+    isDefault: true

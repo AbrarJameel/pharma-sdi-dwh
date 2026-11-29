@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: SDI
+    folder: Pharma DWH - Phase 1
+    type: file
+    updateIntervalSeconds: 30
+    options: { path: /var/lib/grafana/dashboards }

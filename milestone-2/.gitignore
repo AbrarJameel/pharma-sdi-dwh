@@ -1,0 +1,11 @@
+.env
+logs/
+warehouse/*.duckdb*
+data/landing/*
+data/archive/*
+data/rejected/*
+data/stream_buffer/*
+data/lake/*
+data/generator_state.json
+__pycache__/
+data/source/*.csv

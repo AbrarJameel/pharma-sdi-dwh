@@ -1,0 +1,2 @@
+refreshed_at,data_as_of,fact_sales_rows,fact_demand_rows,net_sales_usd,gross_margin_pct,units_sold,forecast_accuracy_pct,fill_rate_pct,unfulfilled_packs,etl_batch_id
+2026-11-17 19:48:24.786,2026-03-31,548510,29477,6512005.19,23.39,652227,94.04,92.67,2730,7

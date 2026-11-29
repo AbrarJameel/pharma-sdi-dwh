@@ -1,0 +1,64 @@
+medicine_id,generic_name,therapeutic_class,disease_category,is_cold_chain,latest_month,consumed_3m,forecast_3m,received_3m,unfulfilled_3m,closing_stock_packs,consumed_latest_month,actual_to_forecast_3m,months_of_cover,months_of_cover_6m_ago,risk_level
+MED021,Formoterol,Long-acting beta-2 agonist,Respiratory Disease,f,2025-12-01,9406,9064,9573,0,3233,3053,1.038,1.06,1.35,4 OK
+MED032,Cefixime,Third-generation cephalosporin,Infectious Disease,f,2025-12-01,7975,8031,8184,0,3901,2932,0.993,1.33,1.93,2 Watch (demand over forecast / cover falling)
+MED025,Fluticasone Propionate,Inhaled corticosteroid,Respiratory Disease,f,2025-12-01,11705,11350,11959,103,4498,4184,1.031,1.08,1.38,3 Unfulfilled demand in last 3 months
+MED041,Domperidone,Prokinetic antiemetic,Gastrointestinal Disease,f,2025-12-01,6029,6120,6216,0,4206,1904,0.985,2.21,1.65,4 OK
+MED047,Fluoxetine,SSRI antidepressant,Neurological and Mental Health Conditions,f,2025-12-01,4751,4619,4746,0,3918,1369,1.029,2.86,3.02,4 OK
+MED045,Loperamide,Antipropulsive,Gastrointestinal Disease,f,2025-12-01,3633,3682,3702,0,4035,1185,0.987,3.41,2.47,4 OK
+MED035,Fluconazole,Triazole antifungal,Infectious Disease,f,2025-12-01,9740,9725,10029,0,3992,3463,1.002,1.15,1.61,4 OK
+MED036,Acyclovir,Antiviral,Infectious Disease,f,2025-12-01,5328,5235,5417,0,3747,1931,1.018,1.94,2.81,2 Watch (demand over forecast / cover falling)
+MED042,Ondansetron,5-HT3 antagonist,Gastrointestinal Disease,f,2025-12-01,5922,5962,6062,0,5726,1824,0.993,3.14,2.14,4 OK
+MED010,Amlodipine,Calcium-channel blocker,Cardiovascular Disease,f,2025-12-01,7629,7499,7685,0,3567,2844,1.017,1.25,1.79,4 OK
+MED044,Mesalazine,Intestinal anti-inflammatory,Gastrointestinal Disease,f,2025-12-01,6801,6822,7046,0,3742,2253,0.997,1.66,1.13,4 OK
+MED034,Levofloxacin,Fluoroquinolone antibiotic,Infectious Disease,f,2025-12-01,9095,8972,9427,0,4162,3229,1.014,1.29,1.63,4 OK
+MED013,Lisinopril,ACE inhibitor,Cardiovascular Disease,f,2025-12-01,10509,10235,10719,0,3798,3902,1.027,0.97,1.46,1 Critical (<1 month cover)
+MED038,Esomeprazole,Proton-pump inhibitor,Gastrointestinal Disease,f,2025-12-01,4702,4729,4854,0,3885,1516,0.994,2.56,1.87,4 OK
+MED014,Bisoprolol,Beta blocker,Cardiovascular Disease,f,2025-12-01,10959,10685,11436,0,4068,4007,1.026,1.02,1.28,4 OK
+MED018,Hydrochlorothiazide,Thiazide diuretic,Cardiovascular Disease,f,2025-12-01,7143,7041,7252,0,4358,2621,1.014,1.66,2.25,4 OK
+MED052,Sodium Valproate,Antiepileptic,Neurological and Mental Health Conditions,f,2025-12-01,6628,6656,6810,0,3517,2057,0.996,1.71,1.71,4 OK
+MED008,Insulin Aspart,Rapid-acting insulin,Diabetes Mellitus,t,2025-12-01,9978,9971,10369,79,4556,3630,1.001,1.26,1.56,3 Unfulfilled demand in last 3 months
+MED033,Metronidazole,Nitroimidazole antimicrobial,Infectious Disease,f,2025-12-01,8459,8263,8611,12,3956,2796,1.024,1.41,1.59,3 Unfulfilled demand in last 3 months
+MED026,Ipratropium Bromide,Short-acting antimuscarinic,Respiratory Disease,f,2025-12-01,12842,12529,13336,6,4347,4342,1.025,1,1.09,3 Unfulfilled demand in last 3 months
+MED011,Losartan,Angiotensin II antagonist,Cardiovascular Disease,f,2025-12-01,8703,8418,8864,0,4641,3310,1.034,1.4,1.82,4 OK
+MED029,Azithromycin,Macrolide antibiotic,Infectious Disease,f,2025-12-01,6423,6274,6576,0,5536,2281,1.024,2.43,3.43,4 OK
+MED059,Celecoxib,Selective COX-2 inhibitor,Pain and Inflammatory Conditions,f,2025-12-01,11329,11146,11745,0,4509,4009,1.016,1.12,1,4 OK
+MED050,Quetiapine,Atypical antipsychotic,Neurological and Mental Health Conditions,f,2025-12-01,5884,5781,6032,0,4398,1777,1.018,2.47,2.55,4 OK
+MED001,Metformin,Biguanide,Diabetes Mellitus,f,2025-12-01,6355,6160,6484,0,4217,2256,1.032,1.87,2.58,4 OK
+MED012,Valsartan,Angiotensin II antagonist,Cardiovascular Disease,f,2025-12-01,9308,9103,9518,0,3131,3314,1.023,0.94,1.26,1 Critical (<1 month cover)
+MED015,Atorvastatin,Lipid-modifying agent,Cardiovascular Disease,f,2025-12-01,12061,11685,12226,0,4488,4279,1.032,1.05,1.37,4 OK
+MED061,Pregabalin,Neuropathic pain agent,Pain and Inflammatory Conditions,f,2025-12-01,13105,12974,13676,0,4204,4705,1.01,0.89,0.8,1 Critical (<1 month cover)
+MED007,Insulin Glargine,Long-acting insulin,Diabetes Mellitus,t,2025-12-01,9757,9791,10312,0,4469,3518,0.997,1.27,1.67,4 OK
+MED048,Escitalopram,SSRI antidepressant,Neurological and Mental Health Conditions,f,2025-12-01,5102,4949,5118,0,4471,1571,1.031,2.85,3.4,4 OK
+MED043,Lactulose,Osmotic laxative,Gastrointestinal Disease,f,2025-12-01,6481,6618,6643,0,5201,2194,0.979,2.37,1.99,4 OK
+MED060,Tramadol,Opioid analgesic,Pain and Inflammatory Conditions,f,2025-12-01,12692,12413,12720,6,4632,4839,1.022,0.96,1.01,1 Critical (<1 month cover)
+MED002,Gliclazide MR,Sulfonylurea,Diabetes Mellitus,f,2025-12-01,7085,6857,7126,0,3988,2588,1.033,1.54,2.13,4 OK
+MED046,Sertraline,SSRI antidepressant,Neurological and Mental Health Conditions,f,2025-12-01,4253,4172,4328,0,4697,1250,1.019,3.76,3.68,4 OK
+MED057,Diclofenac Sodium,NSAID,Pain and Inflammatory Conditions,f,2025-12-01,9732,9729,10021,0,3023,3399,1,0.89,0.76,1 Critical (<1 month cover)
+MED051,Risperidone,Atypical antipsychotic,Neurological and Mental Health Conditions,f,2025-12-01,6053,6102,6237,0,3588,1759,0.992,2.04,1.91,4 OK
+MED030,Ciprofloxacin,Fluoroquinolone antibiotic,Infectious Disease,f,2025-12-01,6783,6808,7091,0,3024,2488,0.996,1.22,1.68,4 OK
+MED024,Montelukast,Leukotriene receptor antagonist,Respiratory Disease,f,2025-12-01,11389,10749,11345,24,3862,3728,1.06,1.04,1.44,3 Unfulfilled demand in last 3 months
+MED005,Dapagliflozin,SGLT2 inhibitor,Diabetes Mellitus,f,2025-12-01,8741,8425,8962,0,4115,3135,1.038,1.31,1.8,4 OK
+MED028,Amoxicillin,Penicillin antibiotic,Infectious Disease,f,2025-12-01,6008,5799,6009,0,4599,2165,1.036,2.12,2.86,4 OK
+MED063,Allopurinol,Uric-acid production inhibitor,Pain and Inflammatory Conditions,f,2025-12-01,7593,7569,7855,12,3515,2637,1.003,1.33,1.33,3 Unfulfilled demand in last 3 months
+MED049,Duloxetine,SNRI antidepressant,Neurological and Mental Health Conditions,f,2025-12-01,5473,5491,5568,0,3756,1675,0.997,2.24,2.14,4 OK
+MED039,Pantoprazole,Proton-pump inhibitor,Gastrointestinal Disease,f,2025-12-01,5147,5186,5226,0,5047,1689,0.992,2.99,2.13,4 OK
+MED019,Salbutamol,Short-acting beta-2 agonist,Respiratory Disease,f,2025-12-01,7294,7221,7551,0,3381,2482,1.01,1.36,1.77,4 OK
+MED020,Budesonide,Inhaled corticosteroid,Respiratory Disease,f,2025-12-01,8364,8038,8219,0,4428,2847,1.041,1.56,2.28,2 Watch (demand over forecast / cover falling)
+MED040,Famotidine,H2-receptor antagonist,Gastrointestinal Disease,f,2025-12-01,5381,5454,5570,0,4178,1787,0.987,2.34,1.78,4 OK
+MED058,Naproxen,NSAID,Pain and Inflammatory Conditions,f,2025-12-01,10495,10535,10691,0,5128,3843,0.996,1.33,1.45,4 OK
+MED055,Paracetamol,Analgesic and antipyretic,Pain and Inflammatory Conditions,f,2025-12-01,8099,7784,8195,6,3762,2958,1.04,1.27,1.27,3 Unfulfilled demand in last 3 months
+MED053,Levetiracetam,Antiepileptic,Neurological and Mental Health Conditions,f,2025-12-01,6954,6992,7008,0,4584,2176,0.995,2.11,2.07,4 OK
+MED054,Donepezil,Acetylcholinesterase inhibitor,Neurological and Mental Health Conditions,f,2025-12-01,3982,3893,4037,0,3307,1167,1.023,2.83,2.94,4 OK
+MED004,Empagliflozin,SGLT2 inhibitor,Diabetes Mellitus,f,2025-12-01,8057,7982,8068,0,3925,2911,1.009,1.35,1.83,4 OK
+MED003,Sitagliptin,DPP-4 inhibitor,Diabetes Mellitus,f,2025-12-01,7461,7229,7448,0,4192,2716,1.032,1.54,2.02,4 OK
+MED056,Ibuprofen,NSAID,Pain and Inflammatory Conditions,f,2025-12-01,8883,8926,9025,110,4172,3044,0.995,1.37,1.35,3 Unfulfilled demand in last 3 months
+MED006,Glimepiride,Sulfonylurea,Diabetes Mellitus,f,2025-12-01,9176,8877,9251,0,4233,3368,1.034,1.26,1.79,4 OK
+MED016,Rosuvastatin,Lipid-modifying agent,Cardiovascular Disease,f,2025-12-01,12429,12346,12913,0,4120,4309,1.007,0.96,1.14,1 Critical (<1 month cover)
+MED017,Clopidogrel,Platelet aggregation inhibitor,Cardiovascular Disease,f,2025-12-01,13072,12825,13138,72,3773,4941,1.019,0.76,1,1 Critical (<1 month cover)
+MED031,Doxycycline,Tetracycline antibiotic,Infectious Disease,f,2025-12-01,7540,7440,8014,30,4091,2781,1.013,1.47,1.86,3 Unfulfilled demand in last 3 months
+MED037,Omeprazole,Proton-pump inhibitor,Gastrointestinal Disease,f,2025-12-01,4276,4317,4319,0,3046,1412,0.991,2.16,1.84,4 OK
+MED027,Acetylcysteine,Mucolytic,Respiratory Disease,f,2025-12-01,6811,6728,7074,0,4568,2224,1.012,2.05,2.68,4 OK
+MED023,Tiotropium,Long-acting antimuscarinic,Respiratory Disease,f,2025-12-01,10875,10636,10883,0,4445,3463,1.022,1.28,1.85,2 Watch (demand over forecast / cover falling)
+MED062,Colchicine,Antigout agent,Pain and Inflammatory Conditions,f,2025-12-01,13801,13569,14116,0,4579,5149,1.017,0.89,0.9,1 Critical (<1 month cover)
+MED009,Semaglutide,GLP-1 receptor agonist,Diabetes Mellitus,t,2025-12-01,5643,5606,5740,0,5224,2098,1.007,2.49,3.53,4 OK
+MED022,Budesonide/Formoterol,ICS/LABA combination,Respiratory Disease,f,2025-12-01,10072,9612,10381,0,4341,3323,1.048,1.31,1.64,4 OK

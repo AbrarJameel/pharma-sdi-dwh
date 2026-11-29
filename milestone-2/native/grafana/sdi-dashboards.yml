@@ -1,0 +1,10 @@
+# Copy to: C:\Program Files\GrafanaLabs\grafana\conf\provisioning\dashboards\
+# The path must point at the repo's grafana\dashboards folder on your Windows drive (forward slashes are fine).
+apiVersion: 1
+providers:
+  - name: SDI
+    folder: Pharma DWH - Phase 1
+    type: file
+    updateIntervalSeconds: 30
+    options:
+      path: 'C:/Users/Abrar/Desktop/abrar/iba/Data Analytics and Warehousing/Project/Phase1_BI_Submission/pharma-sdi-dwh-github/milestone-2/grafana/dashboards'

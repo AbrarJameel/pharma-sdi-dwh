@@ -1,0 +1,3 @@
+refresh_no,period_loaded,loaded_at,data_as_of,new_sales_rows,new_streamed_rows,new_demand_rows,total_sales_rows,total_demand_rows,new_net_sales_usd,total_net_sales_usd,total_units_sold,gross_margin_pct,forecast_accuracy_pct,fill_rate_pct,total_unfulfilled_packs
+0,History 2023-2025,2026-11-17 19:46:11.04,2025-12-31,500000,0,27216,500000,27216,5971058.76,5971058.76,594774,23.39,94.14,92.67,2563
+1,Q1-2026,2026-11-17 19:48:22.299,2026-03-31,48510,3284,2261,548510,29477,540946.43,6512005.19,652227,23.39,94.04,92.67,2730
