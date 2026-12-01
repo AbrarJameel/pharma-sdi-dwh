@@ -1,4 +1,4 @@
-# Group Members — DAWH Fall 2026 Project (Phase 1: Sales & Demand Intelligence Data Mart)
+# Group Members — DAWH Fall 2026 Project (Pharma Cold-Chain DWH + BI)
 
 | # | Name | ERP | Phase-1 responsibilities |
 |---|---|---|---|
@@ -7,8 +7,12 @@
 
 **Milestone 2 (BI layer):** Abrar Jameel Khatri – gold tables, serving layer, BI dashboards 5–8 · Muhammad Taqi Salehi – SDI.Excel.BI, Phase.1.BI.Report, BI demo video.
 
+**Phase 2 (inventory mart):** Abrar Jameel Khatri – inventory DAG (inv_04, dynamic partition mapping), dimensional model and gold metrics, dashboards 9–12 · Muhammad Taqi Salehi – inventory data generator and scenarios, Phase.2.DWH.Excel and Phase.2.BI.Excel, Phase.2.Report, demo video.
+
 **Course:** Data Analytics and Warehousing — IBA Karachi, Fall 2026
 
 **Demo video – Milestone 1:** [Watch on Google Drive](https://drive.google.com/file/d/1MtFXZ5AStiq-OhJRx97FTPJOgQ9o_z7l/view?usp=sharing)
 
 **Demo video – Milestone 2 (BI):** [Watch on Google Drive](https://drive.google.com/file/d/1WtenzEDszIKYSrhNBbbocfUaDVcngTEM/view?usp=sharing)
+
+**Demo video – Phase 2:** _link to be added_
