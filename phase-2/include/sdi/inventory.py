@@ -33,6 +33,19 @@ PROFILE_HASH = "md5(" + " || '|' || ".join(f"coalesce({c}, '')" for c in PROFILE
 GOLD_TABLES = ["inv_daily", "inv_warehouse_daily", "inv_status_latest", "inv_expiry_matrix", "inv_expiry_trend",
                "inv_fefo_monthly", "inv_shelf_life", "inv_supply_monthly", "inv_carrier_otif", "inv_kpi_snapshot",
                "inv_refresh_history", "inv_partition_stats"]
+ACTION_TABLES = ["inv_position_plan", "inv_transfer_plan", "inv_action_plan", "inv_expiry_lots", "inv_receipt_cover",
+                 "inv_writeoff_trace", "inv_alert_backtest", "inv_problem_summary"]
+GOLD_TABLES += ACTION_TABLES
+# business rules the advice must respect: a violation stops the publish, so wrong advice never reaches a dashboard
+GOLD_RULES = {
+    "a donor pack is promised twice": """SELECT count(*) FROM (SELECT 1 FROM gold.inv_transfer_plan GROUP BY from_warehouse_id, medicine_id
+                                         HAVING sum(transfer_packs) > max(donor_spare_packs))""",
+    "a receiver gets more than it needs": """SELECT count(*) FROM (SELECT 1 FROM gold.inv_transfer_plan GROUP BY to_warehouse_id, medicine_id
+                                             HAVING sum(transfer_packs) > max(receiver_need_packs))""",
+    "levers do not add up to the need": """SELECT count(*) FROM gold.inv_action_plan WHERE need_packs <>
+                                           from_transit_packs + from_transfer_packs + from_open_order_packs + new_order_packs""",
+    "projected waste outside 0..packs": "SELECT count(*) FROM gold.inv_expiry_lots WHERE projected_waste_packs NOT BETWEEN 0 AND packs",
+}
 DIM_TABLES = ["dim_warehouse", "dim_plant", "dim_carrier"]
 
 
@@ -354,6 +367,11 @@ def build_gold() -> dict:
     con = duck()
     t0 = time.perf_counter()
     duck_run_file(con, "gold_inventory.sql")
+    duck_run_file(con, "gold_inventory_actions.sql")
+    broken = [name for name, sql in GOLD_RULES.items() if con.execute(sql).fetchone()[0]]
+    if broken:
+        con.close()
+        raise ValueError(f"inventory advice breaks its rules, nothing published: {broken}")
     rows = {t: con.execute(f"SELECT count(*) FROM gold.{t}").fetchone()[0] for t in GOLD_TABLES}
     con.close()
     return {"seconds": round(time.perf_counter() - t0, 2), "rows": rows}

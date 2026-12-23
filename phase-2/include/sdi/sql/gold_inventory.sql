@@ -59,7 +59,7 @@ SELECT i.snapshot_date, w.warehouse_id, w.warehouse_name, w.region, w.warehouse_
 FROM gold.inv_daily i JOIN dwh.dim_warehouse w ON w.warehouse_id = i.warehouse_id
 GROUP BY i.snapshot_date, w.warehouse_id, w.warehouse_name, w.region, w.warehouse_type, w.total_capacity_packs;
 
--- 3. latest position per warehouse x medicine with reorder point, replenishment and rebalancing advice
+-- 3. latest position per warehouse x medicine with reorder point (transfers and netted orders: gold_inventory_actions.sql)
 CREATE OR REPLACE TABLE gold.inv_status_latest AS
 WITH last AS (SELECT * FROM gold.inv_daily WHERE snapshot_date = (SELECT max(snapshot_date) FROM gold.inv_daily)
                                              AND stock_status <> 'Inactive'),
@@ -78,18 +78,11 @@ r AS (
     SELECT *, ceil(avg_daily_demand_28d * (lead_time_days + transit_days + safety_stock_days)) reorder_point_packs,
            ceil(avg_daily_demand_28d * (lead_time_days + transit_days + safety_stock_days + review_cycle_days)) order_up_to_packs,
            greatest(available_packs - ceil(avg_daily_demand_28d * 60), 0) excess_over_60d_packs
-    FROM p),
-donor AS (SELECT medicine_id, warehouse_id donor_wh, excess_over_60d_packs FROM r
-          WHERE stock_status = 'Overstock' AND excess_over_60d_packs > 0
-          QUALIFY row_number() OVER (PARTITION BY medicine_id ORDER BY excess_over_60d_packs DESC) = 1)
+    FROM p)
 SELECT r.*,
        CASE WHEN r.available_packs <= r.reorder_point_packs THEN greatest(r.order_up_to_packs - r.available_packs, 0) ELSE 0 END
-           suggested_replenishment_packs,
-       CASE WHEN r.stock_status IN ('Stockout', 'At risk') AND d.donor_wh IS NOT NULL AND d.donor_wh <> r.warehouse_id
-            THEN d.donor_wh END transfer_from_warehouse,
-       CASE WHEN r.stock_status IN ('Stockout', 'At risk') AND d.donor_wh IS NOT NULL AND d.donor_wh <> r.warehouse_id
-            THEN least(d.excess_over_60d_packs, greatest(r.order_up_to_packs - r.available_packs, 0)) END transfer_qty_packs
-FROM r LEFT JOIN donor d ON d.medicine_id = r.medicine_id;
+           suggested_replenishment_packs          -- gross need on 28-day demand; the netted plan is gold.inv_action_plan
+FROM r;
 
 -- 4. near-expiry risk matrix on the latest snapshot (lot level -> buckets)
 CREATE OR REPLACE TABLE gold.inv_expiry_matrix AS
@@ -211,6 +204,9 @@ SELECT a.refresh_no, a.partitions period_loaded, a.as_of data_as_of, a.snapshot_
        (SELECT round(sum(stock_value_usd), 0) FROM gold.inv_daily i WHERE i.snapshot_date = a.as_of) stock_value_usd,
        (SELECT count(*) FROM gold.inv_daily i WHERE i.snapshot_date = a.as_of AND stock_status = 'Stockout') stockout_skus,
        (SELECT count(*) FROM gold.inv_daily i WHERE i.snapshot_date = a.as_of AND stock_status = 'Overstock') overstock_skus,
+       (SELECT count(*) FROM gold.inv_daily i WHERE i.snapshot_date = a.as_of AND stock_status = 'Inactive'
+           AND EXISTS (SELECT 1 FROM gold.inv_daily j WHERE j.warehouse_id = i.warehouse_id AND j.medicine_id = i.medicine_id
+                       AND j.shipped_packs > 0 AND j.snapshot_date BETWEEN a.as_of - 89 AND a.as_of)) long_stockout_skus,
        (SELECT round(sum(value_0_30_usd + value_31_60_usd + value_61_90_usd), 0) FROM gold.inv_expiry_trend t
          WHERE t.month_end = a.as_of) value_expiring_90d_usd,
        (SELECT round(100.0 * sum(compliant_lines) / sum(pick_lines), 2) FROM gold.inv_fefo_monthly m

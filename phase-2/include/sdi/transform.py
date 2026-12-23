@@ -194,16 +194,16 @@ class Transformer:
             SELECT {cols}, nextval('dwh.seq_medicine_key'), new_from, DATE '9999-12-31', true, old_ver + 1 FROM chg_med""", cnt)
         # (b) SCD-1: overwrite descriptive attributes on all versions
         sets = ", ".join(f"{x} = s.{x}" for x in t1_cols)
+        # (no RETURNING here: it makes DuckDB rewrite whole rows, which then fails on the primary key)
         n1 = c.execute(f"""UPDATE dwh.dim_medicine d SET {sets} FROM src_med s
-                          WHERE d.medicine_id = s.medicine_id AND coalesce(d.scd1_hash,'') <> s.scd1_hash
-                          RETURNING 1""").fetchall()
+                          WHERE d.medicine_id = s.medicine_id AND coalesce(d.scd1_hash,'') <> s.scd1_hash""").fetchone()[0]
         # (c) new members
         self._step("new members", "dwh.dim_medicine", f"""
             INSERT INTO dwh.dim_medicine ({cols}, medicine_key, effective_from, effective_to, is_current, version_no)
             SELECT {cols}, nextval('dwh.seq_medicine_key'), eff, DATE '9999-12-31', true, 1 FROM src_med s
             WHERE NOT EXISTS (SELECT 1 FROM dwh.dim_medicine d WHERE d.medicine_id = s.medicine_id)""", cnt)
         self.log.append(dict(step="SCD2 expired / SCD1 overwritten", target_table="dwh.dim_medicine",
-                             rows_inserted=0, rows_updated=n_chg + len(n1), duration_sec=0))
+                             rows_inserted=0, rows_updated=n_chg + n1, duration_sec=0))
 
     def _scd2_generic(self, dim: str, key: str, nk: str, src: str, cols: str) -> None:
         """Generic SCD-2 merge for pharmacy / hospital (all tracked attributes in scd2_hash)."""

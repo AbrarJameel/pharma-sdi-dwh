@@ -53,7 +53,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "blue",
                 "value": null
               }
             ]
@@ -111,7 +111,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "blue",
                 "value": null
               }
             ]
@@ -169,7 +169,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "blue",
                 "value": null
               }
             ]
@@ -227,7 +227,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "blue",
                 "value": null
               }
             ]
@@ -314,7 +314,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "sdi-pg"
       },
-      "description": "",
+      "description": "Includes the 0.3 % invalid rows the generator injects on purpose; they are caught by validation and kept in ods.rejected_records.",
       "gridPos": {
         "x": 20,
         "y": 0,
@@ -349,10 +349,6 @@
               {
                 "color": "orange",
                 "value": 1
-              },
-              {
-                "color": "red",
-                "value": 10
               }
             ]
           }
@@ -375,7 +371,7 @@
     {
       "id": 7,
       "title": "FactInventorySnapshot rows per SnapshotDate partition (month)",
-      "type": "barchart",
+      "type": "timeseries",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "sdi-pg"
@@ -396,13 +392,52 @@
           },
           "rawQuery": true,
           "editorMode": "code",
-          "format": "table",
-          "rawSql": "SELECT partition_month, rows_in_partition AS rows FROM mart_serving.inv_partition_stats ORDER BY 1"
+          "format": "time_series",
+          "rawSql": "SELECT to_date(partition_month || '-01', 'YYYY-MM-DD')::timestamp AS time, rows_in_partition AS rows FROM mart_serving.inv_partition_stats ORDER BY 1"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "barAlignment": 0,
+            "gradientMode": "none"
+          }
+        },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Long stockout (>28 days)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reorder now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -511,6 +546,96 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "rows"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "<= 90 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "91-180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "> 180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Northeast Distribution Center"
             },
             "properties": [
@@ -601,20 +726,19 @@
         ]
       },
       "options": {
-        "orientation": "vertical",
-        "showValue": "auto",
-        "stacking": "none",
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
         },
-        "xTickLabelRotation": -30
+        "tooltip": {
+          "mode": "multi"
+        }
       }
     },
     {
       "id": 8,
       "title": "Partition load time (s) - latest load of each month",
-      "type": "barchart",
+      "type": "timeseries",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "sdi-pg"
@@ -635,13 +759,52 @@
           },
           "rawQuery": true,
           "editorMode": "code",
-          "format": "table",
-          "rawSql": "SELECT partition_month, duration_sec AS seconds FROM (\n         SELECT DISTINCT ON (partition_month) partition_month, duration_sec FROM ops.inv_partition_log ORDER BY partition_month, loaded_at DESC) x ORDER BY 1"
+          "format": "time_series",
+          "rawSql": "SELECT to_date(partition_month || '-01', 'YYYY-MM-DD')::timestamp AS time, duration_sec AS seconds FROM (\n         SELECT DISTINCT ON (partition_month) partition_month, duration_sec FROM ops.inv_partition_log ORDER BY partition_month, loaded_at DESC) x ORDER BY 1"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "barAlignment": 0,
+            "gradientMode": "none"
+          }
+        },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Long stockout (>28 days)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reorder now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -750,6 +913,96 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "rows"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "<= 90 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "91-180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "> 180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Northeast Distribution Center"
             },
             "properties": [
@@ -840,14 +1093,13 @@
         ]
       },
       "options": {
-        "orientation": "vertical",
-        "showValue": "auto",
-        "stacking": "none",
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
         },
-        "xTickLabelRotation": -30
+        "tooltip": {
+          "mode": "multi"
+        }
       }
     },
     {
@@ -879,7 +1131,11 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
         "overrides": []
       },
       "options": {
@@ -915,7 +1171,11 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
         "overrides": []
       },
       "options": {
@@ -951,7 +1211,11 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
         "overrides": []
       },
       "options": {
@@ -987,7 +1251,11 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
         "overrides": []
       },
       "options": {
@@ -997,9 +1265,9 @@
   ],
   "links": [
     {
-      "title": "9 Pipeline",
+      "title": "13 Control tower",
       "type": "link",
-      "url": "/d/inv-de",
+      "url": "/d/inv-bi-control",
       "keepTime": false,
       "targetBlank": false
     },
@@ -1021,6 +1289,20 @@
       "title": "12 FEFO",
       "type": "link",
       "url": "/d/inv-bi-fefo",
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "14 Position drill-through",
+      "type": "link",
+      "url": "/d/inv-bi-position",
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "9 Pipeline",
+      "type": "link",
+      "url": "/d/inv-de",
       "keepTime": false,
       "targetBlank": false
     }

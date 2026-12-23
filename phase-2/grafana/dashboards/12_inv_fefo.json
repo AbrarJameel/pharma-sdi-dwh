@@ -1,7 +1,7 @@
 {
   "uid": "inv-bi-fefo",
   "title": "INV | 12. FEFO (first-expired, first-out) compliance score per warehouse",
-  "description": "Are warehouses shipping the earliest-expiring lots first? Non-FEFO picking creates the near-expiry stock on dashboard 11.",
+  "description": "Are warehouses shipping the earliest-expiring lots first? A lot that is skipped gets older on the shelf, so a FEFO lapse removes the time needed to sell it.",
   "tags": [
     "dawh",
     "phase2",
@@ -175,7 +175,7 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "table",
-          "rawSql": "SELECT warehouse_name || ': ' || round(100.0*sum(compliant_lines)/sum(pick_lines),1) || ' %' AS warehouse FROM mart_serving.inv_fefo_monthly WHERE month_start_date > (SELECT max(month_start_date) FROM mart_serving.inv_fefo_monthly) - interval '3 months' AND warehouse_id IN ($warehouse)\n         GROUP BY warehouse_name ORDER BY sum(compliant_lines)::numeric/sum(pick_lines) LIMIT 1"
+          "rawSql": "SELECT warehouse_id || ' ' || split_part(warehouse_name, ' ', 1) || ' ' || round(100.0*sum(compliant_lines)/sum(pick_lines),1) || '%' AS warehouse\n         FROM mart_serving.inv_fefo_monthly WHERE month_start_date > (SELECT max(month_start_date) FROM mart_serving.inv_fefo_monthly) - interval '3 months' AND warehouse_id IN ($warehouse) GROUP BY warehouse_id, warehouse_name ORDER BY sum(compliant_lines)::numeric/sum(pick_lines) LIMIT 1"
         }
       ],
       "fieldConfig": {
@@ -187,7 +187,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "blue",
                 "value": null
               }
             ]
@@ -205,7 +205,7 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value_and_name"
+        "textMode": "value"
       }
     },
     {
@@ -216,7 +216,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "sdi-pg"
       },
-      "description": "",
+      "description": "A normal quarter is ~25,000 packs; Q1-2026 (WMS change at WH004) reached ~50,000.",
       "gridPos": {
         "x": 14,
         "y": 0,
@@ -250,11 +250,11 @@
               },
               {
                 "color": "orange",
-                "value": 1000
+                "value": 35000
               },
               {
                 "color": "red",
-                "value": 5000
+                "value": 45000
               }
             ]
           }
@@ -312,7 +312,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "blue",
                 "value": null
               }
             ]
@@ -363,9 +363,61 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent"
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 93
+              },
+              {
+                "color": "green",
+                "value": 96
+              }
+            ]
+          },
+          "min": 70,
+          "max": 100
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Long stockout (>28 days)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reorder now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -467,6 +519,96 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rows"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "<= 90 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "91-180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "> 180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
                 }
               }
             ]
@@ -582,7 +724,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "sdi-pg"
       },
-      "description": "",
+      "description": "Months with fewer than 20 picking lines (only the Jan-2023 start-up month) are left out of this chart.",
       "gridPos": {
         "x": 10,
         "y": 4,
@@ -599,7 +741,7 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "time_series",
-          "rawSql": "SELECT month_start_date::timestamp AS time, warehouse_name AS metric, fefo_compliance_pct AS value\n       FROM mart_serving.inv_fefo_monthly WHERE warehouse_id IN ($warehouse) ORDER BY 1"
+          "rawSql": "SELECT month_start_date::timestamp AS time, warehouse_name AS metric, fefo_compliance_pct AS value\n       FROM mart_serving.inv_fefo_monthly WHERE warehouse_id IN ($warehouse) AND pick_lines >= 20 ORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -608,11 +750,43 @@
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "showPoints": "auto"
-          }
+          },
+          "min": 70,
+          "max": 100
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Long stockout (>28 days)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reorder now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -714,6 +888,96 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rows"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "<= 90 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "91-180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "> 180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
                 }
               }
             ]
@@ -849,8 +1113,55 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 45000
+              }
+            ]
+          }
+        },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Long stockout (>28 days)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reorder now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -952,6 +1263,96 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rows"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "<= 90 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "91-180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "> 180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
                 }
               }
             ]
@@ -1088,7 +1489,11 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
         "overrides": []
       },
       "options": {
@@ -1098,9 +1503,9 @@
   ],
   "links": [
     {
-      "title": "9 Pipeline",
+      "title": "13 Control tower",
       "type": "link",
-      "url": "/d/inv-de",
+      "url": "/d/inv-bi-control",
       "keepTime": false,
       "targetBlank": false
     },
@@ -1122,6 +1527,20 @@
       "title": "12 FEFO",
       "type": "link",
       "url": "/d/inv-bi-fefo",
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "14 Position drill-through",
+      "type": "link",
+      "url": "/d/inv-bi-position",
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "9 Pipeline",
+      "type": "link",
+      "url": "/d/inv-de",
       "keepTime": false,
       "targetBlank": false
     }

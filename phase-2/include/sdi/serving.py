@@ -72,8 +72,13 @@ def publish_tables(pairs: list[tuple[str, str]]) -> dict:
             cols = [(r[0], _pg_type(r[1])) for r in desc]
             tmp = config.WAREHOUSE_DIR / f".publish_{t}.csv"
             con.execute(f"COPY (SELECT * FROM {schema}.{t}) TO '{tmp}' (FORMAT CSV, HEADER false)")
-            cur.execute("SELECT to_regclass(%s)", (f"mart_serving.{t}",))
-            if cur.fetchone()[0] is None:
+            cur.execute("""SELECT column_name FROM information_schema.columns WHERE table_schema = 'mart_serving'
+                           AND table_name = %s ORDER BY ordinal_position""", (t,))
+            existing = [r[0] for r in cur.fetchall()]
+            if existing and existing != [c for c, _ in cols]:       # the model changed: recreate (views are rebuilt after publish)
+                cur.execute(f"DROP TABLE mart_serving.{t} CASCADE")
+                existing = []
+            if not existing:
                 ddl = ", ".join(f'"{c}" {ty}' for c, ty in cols)
                 cur.execute(f"CREATE TABLE mart_serving.{t} ({ddl})")
             else:

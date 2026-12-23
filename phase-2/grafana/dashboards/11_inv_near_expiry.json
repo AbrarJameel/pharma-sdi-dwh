@@ -207,13 +207,13 @@
     },
     {
       "id": 4,
-      "title": "Lots expiring in 90 days",
+      "title": "Projected write-off",
       "type": "stat",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "sdi-pg"
       },
-      "description": "",
+      "description": "What is left when each lot expires if stock is sold in FEFO order at the current demand. The value expiring is the exposure; this is the expected loss.",
       "gridPos": {
         "x": 12,
         "y": 0,
@@ -230,11 +230,12 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "table",
-          "rawSql": "SELECT coalesce(sum(lots) FILTER (WHERE expiry_bucket <= '3 61-90 days'),0) AS lots FROM mart_serving.inv_expiry_matrix WHERE warehouse_id IN ($warehouse)"
+          "rawSql": "SELECT coalesce(sum(projected_waste_usd),0) AS usd FROM mart_serving.inv_expiry_lots WHERE days_to_expiry <= 90 AND warehouse_id IN ($warehouse)"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "currencyUSD",
           "color": {
             "mode": "thresholds"
           },
@@ -244,6 +245,10 @@
               {
                 "color": "green",
                 "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
               }
             ]
           }
@@ -265,7 +270,7 @@
     },
     {
       "id": 5,
-      "title": "Packs below min. sellable shelf life",
+      "title": "Below min. shelf life",
       "type": "stat",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -331,7 +336,7 @@
     },
     {
       "id": 6,
-      "title": "Avg days to expiry (stock-weighted)",
+      "title": "Avg days to expiry",
       "type": "stat",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -366,7 +371,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "blue",
                 "value": null
               }
             ]
@@ -423,6 +428,36 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Long stockout (>28 days)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reorder now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Stockout"
             },
             "properties": [
@@ -521,6 +556,96 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rows"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "<= 90 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "91-180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "> 180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
                 }
               }
             ]
@@ -619,7 +744,7 @@
       },
       "options": {
         "orientation": "horizontal",
-        "showValue": "auto",
+        "showValue": "never",
         "stacking": "normal",
         "legend": {
           "displayMode": "list",
@@ -631,7 +756,7 @@
     {
       "id": 8,
       "title": "Value expiring within 90 days at each month end (USD)",
-      "type": "barchart",
+      "type": "timeseries",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "sdi-pg"
@@ -652,15 +777,57 @@
           },
           "rawQuery": true,
           "editorMode": "code",
-          "format": "table",
-          "rawSql": "SELECT to_char(month_end,'YYYY-MM') AS month, sum(value_0_30_usd) AS \"0-30 days\",\n         sum(value_31_60_usd) AS \"31-60 days\", sum(value_61_90_usd) AS \"61-90 days\" FROM mart_serving.inv_expiry_trend WHERE warehouse_id IN ($warehouse) GROUP BY 1 ORDER BY 1"
+          "format": "time_series",
+          "rawSql": "SELECT date_trunc('month', month_end)::timestamp AS time, sum(value_0_30_usd) AS \"0-30 days\",\n         sum(value_31_60_usd) AS \"31-60 days\", sum(value_61_90_usd) AS \"61-90 days\" FROM mart_serving.inv_expiry_trend WHERE warehouse_id IN ($warehouse) GROUP BY 1 ORDER BY 1"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD"
+          "unit": "currencyUSD",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "barAlignment": 0,
+            "gradientMode": "none",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Long stockout (>28 days)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reorder now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -769,6 +936,96 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "rows"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "<= 90 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "91-180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "> 180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Northeast Distribution Center"
             },
             "properties": [
@@ -859,19 +1116,18 @@
         ]
       },
       "options": {
-        "orientation": "vertical",
-        "showValue": "auto",
-        "stacking": "normal",
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
         },
-        "xTickLabelRotation": -30
+        "tooltip": {
+          "mode": "multi"
+        }
       }
     },
     {
       "id": 9,
-      "title": "Near-expiry risk matrix: medicine x warehouse (packs / value expiring within 90 days)",
+      "title": "Near-expiry risk matrix by lot: exposure vs projected write-off (click a row for the position)",
       "type": "table",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -894,12 +1150,195 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "table",
-          "rawSql": "SELECT generic_name, therapeutic_class,\n          CASE WHEN bool_or(is_cold_chain) THEN 'Cold chain' ELSE 'Ambient' END AS storage, warehouse_name,\n          sum(packs) FILTER (WHERE expiry_bucket='1 0-30 days') AS packs_0_30, sum(packs) FILTER (WHERE expiry_bucket='2 31-60 days') AS packs_31_60,\n          sum(packs) FILTER (WHERE expiry_bucket='3 61-90 days') AS packs_61_90, round(sum(value_usd)::numeric,0) AS value_at_risk_usd, min(min_days_to_expiry) AS earliest_expiry_days\n          FROM mart_serving.inv_expiry_matrix WHERE warehouse_id IN ($warehouse) AND expiry_bucket <= '3 61-90 days' GROUP BY 1,2,4 ORDER BY value_at_risk_usd DESC"
+          "rawSql": "SELECT warehouse_id AS wh, medicine_id AS med, generic_name AS medicine, warehouse_lot_id AS lot,\n          days_to_expiry AS days, packs, round(stock_value_usd::numeric,0) AS exposure_usd, planning_demand AS demand_day,\n          projected_waste_packs AS waste_packs, round(projected_waste_usd::numeric,0) AS writeoff_usd, lot_action AS status\n          FROM mart_serving.inv_expiry_lots WHERE (days_to_expiry <= 90 OR projected_waste_packs > 0) AND warehouse_id IN ($warehouse) ORDER BY days_to_expiry"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wh"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open this position (dashboard 14)",
+                    "url": "/d/inv-bi-position?var-wh=${__data.fields.wh}&var-med=${__data.fields.med}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "med"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open this position (dashboard 14)",
+                    "url": "/d/inv-bi-position?var-wh=${__data.fields.wh}&var-med=${__data.fields.med}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "medicine"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open this position (dashboard 14)",
+                    "url": "/d/inv-bi-position?var-wh=${__data.fields.wh}&var-med=${__data.fields.med}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Stockout": {
+                        "color": "red",
+                        "index": 0
+                      },
+                      "Long stockout": {
+                        "color": "dark-red",
+                        "index": 1
+                      },
+                      "At risk": {
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "Reorder now": {
+                        "color": "#A16207",
+                        "index": 3
+                      },
+                      "Healthy": {
+                        "color": "green",
+                        "index": 4
+                      },
+                      "Overstock": {
+                        "color": "purple",
+                        "index": 5
+                      },
+                      "Redirect surplus now": {
+                        "color": "red",
+                        "index": 6
+                      },
+                      "Pick first: sells in time": {
+                        "color": "#A16207",
+                        "index": 7
+                      },
+                      "Slow down inbound / transfer": {
+                        "color": "orange",
+                        "index": 8
+                      },
+                      "No action": {
+                        "color": "green",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wh"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 78
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "med"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "medicine"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "lot"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -939,6 +1378,36 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Long stockout (>28 days)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Reorder now"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Stockout"
             },
             "properties": [
@@ -1044,6 +1513,96 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "rows"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "seconds"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Available"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "<= 90 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "91-180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "> 180 days"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Northeast Distribution Center"
             },
             "properties": [
@@ -1135,7 +1694,7 @@
       },
       "options": {
         "orientation": "horizontal",
-        "showValue": "auto",
+        "showValue": "never",
         "stacking": "normal",
         "legend": {
           "displayMode": "list",
@@ -1173,7 +1732,11 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "minWidth": 60
+          }
+        },
         "overrides": []
       },
       "options": {
@@ -1183,9 +1746,9 @@
   ],
   "links": [
     {
-      "title": "9 Pipeline",
+      "title": "13 Control tower",
       "type": "link",
-      "url": "/d/inv-de",
+      "url": "/d/inv-bi-control",
       "keepTime": false,
       "targetBlank": false
     },
@@ -1207,6 +1770,20 @@
       "title": "12 FEFO",
       "type": "link",
       "url": "/d/inv-bi-fefo",
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "14 Position drill-through",
+      "type": "link",
+      "url": "/d/inv-bi-position",
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "title": "9 Pipeline",
+      "type": "link",
+      "url": "/d/inv-de",
       "keepTime": false,
       "targetBlank": false
     }

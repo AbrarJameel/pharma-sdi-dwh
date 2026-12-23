@@ -1,4 +1,4 @@
-"""Phase 2: static previews of the inventory dashboards (09-12, same panel SQL), the refresh-evolution figure,
+"""Phase 2: static previews of the inventory dashboards (9-12, same panel SQL; 13 and 14 are captured from Grafana by capture_grafana.py), the refresh-evolution figure,
 the Phase-2 architecture and the inventory fact-constellation diagram.  Output: docs/img/inv_*.png"""
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -71,7 +71,8 @@ def de():
 
 def stock():
     kp = k()
-    s = q(f"SELECT * FROM {M}.inv_status_latest")
+    s = q(f"""SELECT l.*, a.transfer_from transfer_from_warehouse, a.from_transfer_packs transfer_qty_packs, a.need_packs
+              FROM {M}.inv_status_latest l LEFT JOIN {M}.inv_action_plan a USING (warehouse_id, medicine_id)""")
     wd = q(f"SELECT * FROM {M}.inv_warehouse_daily ORDER BY snapshot_date")
     fig = plt.figure(figsize=(11, 7.2)); header(fig, f"10 · INV - Regional warehouse stockout vs overstock (data as of {kp.data_as_of})")
     gs = fig.add_gridspec(3, 8, height_ratios=[0.01, 2.1, 2.3], hspace=0.5, wspace=1.1, top=0.87)
@@ -98,13 +99,13 @@ def stock():
     ax = fig.add_subplot(gs[2, :]); ax.axis("off")
     a = s[s.stock_status.isin(["Stockout", "At risk"])].sort_values(["stock_status", "days_of_cover"], ascending=[False, True])
     a = a[["warehouse_name", "generic_name", "stock_status", "available_packs", "avg_daily_demand_28d", "days_of_cover",
-           "reorder_point_packs", "suggested_replenishment_packs", "transfer_from_warehouse", "transfer_qty_packs"]].head(11)
+           "reorder_point_packs", "need_packs", "transfer_from_warehouse", "transfer_qty_packs"]].head(11)
     a = a.assign(warehouse_name=a.warehouse_name.map(SHORT), avg_daily_demand_28d=a.avg_daily_demand_28d.round(1),
                  days_of_cover=a.days_of_cover.fillna(0), transfer_from_warehouse=a.transfer_from_warehouse.fillna("-"),
-                 transfer_qty_packs=a.transfer_qty_packs.fillna(0).astype(int))
+                 transfer_qty_packs=a.transfer_qty_packs.fillna(0).astype(int), need_packs=a.need_packs.fillna(0).astype(int))
     ax.set_title("Act now: stockout / at-risk SKUs with replenishment and transfer advice")
     t = ax.table(cellText=a.astype(str).values.tolist(), colLabels=["warehouse", "medicine", "status", "available", "daily demand",
-                 "cover (d)", "reorder pt", "order (packs)", "transfer from", "transfer qty"], loc="upper center", cellLoc="left")
+                 "cover (d)", "reorder pt", "need (packs)", "transfer from", "transfer qty"], loc="upper center", cellLoc="left")
     t.auto_set_font_size(False); t.set_fontsize(6.2); t.scale(1, 1.05)
     for (r, c), cell in t.get_celld().items():
         cell.set_edgecolor(GRID)
@@ -216,12 +217,12 @@ def evolution():
 
 
 def architecture():
-    fig, ax = plt.subplots(figsize=(11, 4.6)); ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
+    fig, ax = plt.subplots(figsize=(11, 4.6)); ax.axis("off"); ax.set_xlim(-0.015, 1.015); ax.set_ylim(0, 1)
     box(ax, 0.00, 0.50, 0.15, 0.45, "SOURCES", ["02 manufacturing", "03 mfr deliveries", "04 warehouse lots", "(+01 master, conformed)", "", "sdi_00 generator:", "+1 coherent quarter"], C[6])
     box(ax, 0.19, 0.50, 0.16, 0.45, "INGESTION", ["landing/*.xlsx", "sdi_01 file-watcher", "validate: dates, qty>=0,", "SKU & WH patterns", "-> COPY into ODS", "rejected_records", ""], C[0])
     box(ax, 0.39, 0.50, 0.16, 0.45, "ODS / STAGING", ["Postgres ods.src_02/03/04", "append-only, _ods_row_id", "watermark extract ->", "DuckDB stage.inv_0x", "", "ops.inv_partition_log", "ops.dq_results"], C[2])
     box(ax, 0.59, 0.50, 0.18, 0.45, "INVENTORY MART (DuckDB)", ["FactInventorySnapshot", " (lot x day, partitioned", "  by SnapshotDate month)", "FactManufacturingBatch", "FactInboundDelivery", "SCD1 dims + DimBatch", "gold.inv_* metrics"], C[1])
-    box(ax, 0.81, 0.50, 0.19, 0.45, "SERVING & BI", ["Postgres mart_serving.inv_*", "+ MV status by warehouse", "lake parquet partitions", " snapshot_year/_month", "Grafana 9 DE +", "10-12 inventory BI", "(10 s auto-refresh)"], C[3])
+    box(ax, 0.81, 0.50, 0.19, 0.45, "SERVING & BI", ["Postgres mart_serving.inv_*", "+ MV status by warehouse", "lake parquet partitions", " snapshot_year/_month", "Grafana 9 DE +", "10-14 inventory BI", "(10 s auto-refresh)"], C[3])
     for x in (0.15, 0.35, 0.55, 0.77):
         arrow(ax, x + 0.003, 0.72, x + 0.037, 0.72)
     ax.add_patch(FancyBboxPatch((0.0, 0.05), 1.0, 0.33, boxstyle="round,pad=0.01,rounding_size=0.02", fc="#f3f2ee", ec=GRID))
