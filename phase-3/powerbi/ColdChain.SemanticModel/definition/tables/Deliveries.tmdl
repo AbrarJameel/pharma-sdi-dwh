@@ -1,0 +1,114 @@
+table Deliveries
+
+	column shipment_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: shipment_id
+
+	column shipment_line_number
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: shipment_line_number
+
+	column dispatch_date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: dispatch_date
+
+	column carrier_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: carrier_id
+
+	column transport_mode
+		dataType: string
+		summarizeBy: none
+		sourceColumn: transport_mode
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column medicine_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: medicine_id
+
+	column packs
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: packs
+
+	column received_packs
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: received_packs
+
+	column damaged_packs
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: damaged_packs
+
+	column freight_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: freight_usd
+
+	column distance_miles
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: distance_miles
+
+	column transit_hours
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: transit_hours
+
+	column days_late
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: days_late
+
+	column otif
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: otif
+
+	column on_time
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: on_time
+
+	column in_full
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: in_full
+
+	column pack_miles
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: pack_miles
+
+	partition Deliveries = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_delivery_line.parquet")),
+					Kept = Table.SelectColumns(Source, {"shipment_id", "shipment_line_number", "dispatch_date", "carrier_id", "transport_mode", "warehouse_id", "medicine_id", "packs", "received_packs", "damaged_packs", "freight_usd", "distance_miles", "transit_hours", "days_late", "otif", "on_time", "in_full", "pack_miles"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"shipment_id", type text}, {"shipment_line_number", Int64.Type}, {"dispatch_date", type date}, {"carrier_id", type text}, {"transport_mode", type text}, {"warehouse_id", type text}, {"medicine_id", type text}, {"packs", Int64.Type}, {"received_packs", Int64.Type}, {"damaged_packs", Int64.Type}, {"freight_usd", type number}, {"distance_miles", Int64.Type}, {"transit_hours", Int64.Type}, {"days_late", Int64.Type}, {"otif", Int64.Type}, {"on_time", Int64.Type}, {"in_full", Int64.Type}, {"pack_miles", Int64.Type}})
+				in
+					Typed

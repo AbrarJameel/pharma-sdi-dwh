@@ -1,0 +1,17 @@
+table 'As of'
+
+	column data_as_of
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: data_as_of
+
+	partition 'As of' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_kpi.parquet")),
+					Kept = Table.SelectColumns(Source, {"data_as_of"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"data_as_of", type date}})
+				in
+					Typed

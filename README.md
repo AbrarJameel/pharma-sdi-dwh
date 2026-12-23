@@ -24,9 +24,17 @@ Milestone 2 builds on Milestone 1: its folder contains the full pipeline plus th
 Phase 2 builds on Phase 1: its folder runs the whole pipeline (SDI mart + BI) and adds the inventory mart, conformed with
 Phase 1 through DimMedicine and DimDate (stockout vs overstock, near-expiry risk matrix, FEFO compliance).
 
+## Phase 3 — Traceability & IoT Telemetry data mart
+
+| Folder | Scope | Report | Excel | Demo video |
+|---|---|---|---|---|
+| [**phase-3**](phase-3) | Traceability mart (03 deliveries, 04 warehouse, 07 sensor stream), refreshed twice. Final dashboard in Power BI, live view in Grafana (15-19) | [Phase.3.Report.pdf](phase-3/docs/Phase.3.Report.pdf) | [Phase.3.DWH.Excel.xlsx](phase-3/docs/Phase.3.DWH.Excel.xlsx) · [Phase.3.BI.Excel.xlsx](phase-3/docs/Phase.3.BI.Excel.xlsx) | _link to be added_ |
+
+Phase 3 builds on Phase 2: it links every temperature alarm to the lots in the room or on the trip, and shows how well the carriers deliver.
+
 ## Run a milestone or phase
 1. Copy the 7 dataset CSVs into `<folder>/data/source/` (git-ignored, too large for GitHub).
-2. `cd phase-2` (or `milestone-2`, `milestone-1`), then `copy .env.example .env` and `docker compose up -d --build`.
+2. `cd phase-3` (or `phase-2`, `milestone-2`, `milestone-1`), then `copy .env.example .env` and `docker compose up -d --build`.
 3. Airflow http://localhost:8080 · Grafana http://localhost:3000 (both admin/admin).
 4. Trigger `sdi_99_master_refresh` with `{"refresh_no": 0}`, then `1`, then `2`.
 

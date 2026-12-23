@@ -1,0 +1,1 @@
+expression DataFolder = "C:\Users\Abrar\Desktop\abrar\iba\Data Analytics and Warehousing\Project\Phase1_BI_Submission\pharma-sdi-dwh-github\phase-3\data\lake\gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

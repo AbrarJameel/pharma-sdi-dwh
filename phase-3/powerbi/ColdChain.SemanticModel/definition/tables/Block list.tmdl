@@ -1,0 +1,95 @@
+table 'Block list'
+
+	column warehouse_lot_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_lot_id
+
+	column medicine_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: medicine_id
+
+	column generic_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: generic_name
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column exposure_stage
+		dataType: string
+		summarizeBy: none
+		sourceColumn: exposure_stage
+
+	column last_event_ts
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: last_event_ts
+
+	column hours_out_of_range
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: hours_out_of_range
+
+	column worst_deviation_c
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: worst_deviation_c
+
+	column mean_kinetic_temp_c
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: mean_kinetic_temp_c
+
+	column peak_c
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: peak_c
+
+	column packs_on_hand
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: packs_on_hand
+
+	column value_on_hand_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: value_on_hand_usd
+
+	column value_exposed_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: value_exposed_usd
+
+	column packs_shipped_after
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: packs_shipped_after
+
+	column action
+		dataType: string
+		summarizeBy: none
+		sourceColumn: action
+
+	partition 'Block list' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_hold_list.parquet")),
+					Kept = Table.SelectColumns(Source, {"warehouse_lot_id", "medicine_id", "generic_name", "warehouse_id", "exposure_stage", "last_event_ts", "hours_out_of_range", "worst_deviation_c", "mean_kinetic_temp_c", "peak_c", "packs_on_hand", "value_on_hand_usd", "value_exposed_usd", "packs_shipped_after", "action"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"warehouse_lot_id", type text}, {"medicine_id", type text}, {"generic_name", type text}, {"warehouse_id", type text}, {"exposure_stage", type text}, {"last_event_ts", type datetime}, {"hours_out_of_range", type number}, {"worst_deviation_c", type number}, {"mean_kinetic_temp_c", type number}, {"peak_c", type number}, {"packs_on_hand", Int64.Type}, {"value_on_hand_usd", type number}, {"value_exposed_usd", type number}, {"packs_shipped_after", type number}, {"action", type text}})
+				in
+					Typed

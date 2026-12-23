@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.5.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY24SU10",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "page": "2.2.0",
+        "report": "3.5.0"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "ColdChain.json",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "page": "2.2.0",
+        "report": "3.5.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY24SU10",
+          "path": "BaseThemes/CY24SU10.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "ColdChain.json",
+          "path": "ColdChain.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "summary.png",
+          "path": "summary.png",
+          "type": "Image"
+        },
+        {
+          "name": "heatmap.png",
+          "path": "heatmap.png",
+          "type": "Image"
+        },
+        {
+          "name": "carriers.png",
+          "path": "carriers.png",
+          "type": "Image"
+        },
+        {
+          "name": "actions.png",
+          "path": "actions.png",
+          "type": "Image"
+        },
+        {
+          "name": "plain.png",
+          "path": "plain.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ]
+}

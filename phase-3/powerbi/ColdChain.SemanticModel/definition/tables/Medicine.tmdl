@@ -1,0 +1,26 @@
+table Medicine
+
+	column medicine_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: medicine_id
+
+	column generic_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: generic_name
+
+	column storage_condition
+		dataType: string
+		summarizeBy: none
+		sourceColumn: storage_condition
+
+	partition Medicine = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_medicine.parquet")),
+					Kept = Table.SelectColumns(Source, {"medicine_id", "generic_name", "storage_condition"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"medicine_id", type text}, {"generic_name", type text}, {"storage_condition", type text}})
+				in
+					Typed

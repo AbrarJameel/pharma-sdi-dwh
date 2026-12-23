@@ -1,0 +1,68 @@
+table 'Zone day'
+
+	column day
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: day
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column storage_zone_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: storage_zone_id
+
+	column zone_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zone_type
+
+	column min_c
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: min_c
+
+	column max_c
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: max_c
+
+	column humidity_of_limit_pct
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: humidity_of_limit_pct
+
+	column hours_out_of_range
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: hours_out_of_range
+
+	column worst_deviation_c
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: worst_deviation_c
+
+	column lots_in_zone
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: lots_in_zone
+
+	partition 'Zone day' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_zone_day.parquet")),
+					Kept = Table.SelectColumns(Source, {"day", "warehouse_id", "storage_zone_id", "zone_type", "min_c", "max_c", "humidity_of_limit_pct", "hours_out_of_range", "worst_deviation_c", "lots_in_zone"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"day", type date}, {"warehouse_id", type text}, {"storage_zone_id", type text}, {"zone_type", type text}, {"min_c", type number}, {"max_c", type number}, {"humidity_of_limit_pct", type number}, {"hours_out_of_range", type number}, {"worst_deviation_c", type number}, {"lots_in_zone", Int64.Type}})
+				in
+					Typed

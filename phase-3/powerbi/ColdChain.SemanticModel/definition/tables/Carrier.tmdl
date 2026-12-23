@@ -1,0 +1,21 @@
+table Carrier
+
+	column carrier_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: carrier_id
+
+	column carrier_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: carrier_name
+
+	partition Carrier = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_carrier.parquet")),
+					Kept = Table.SelectColumns(Source, {"carrier_id", "carrier_name"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"carrier_id", type text}, {"carrier_name", type text}})
+				in
+					Typed

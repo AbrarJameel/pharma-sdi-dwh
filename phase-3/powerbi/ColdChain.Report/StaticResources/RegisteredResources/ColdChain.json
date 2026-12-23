@@ -1,0 +1,29 @@
+{
+  "name": "ColdChain",
+  "dataColors": [
+    "#7683F4",
+    "#00A389",
+    "#E8730C",
+    "#D9042B",
+    "#3A35C9",
+    "#BCC5FF"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#17123F",
+  "tableAccent": "#3A35C9",
+  "good": "#00A389",
+  "neutral": "#E8730C",
+  "bad": "#D9042B",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#17123F"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#17123F"
+    }
+  }
+}

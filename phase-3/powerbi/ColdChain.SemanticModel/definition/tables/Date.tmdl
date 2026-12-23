@@ -1,0 +1,65 @@
+table Date
+	dataCategory: Time
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: full_date
+
+	column year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: quarter_name
+
+	column year_month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column month_start_date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start_date
+
+	column period = VAR d = MAX('As of'[data_as_of]) RETURN IF('Date'[full_date] > d - 365 && 'Date'[full_date] <= d, "Last 12 months", "Earlier")
+		dataType: string
+		summarizeBy: none
+
+	column quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month
+		dataType: string
+		sortByColumn: year_month
+		summarizeBy: none
+		sourceColumn: month
+
+	column quarter_short
+		dataType: string
+		sortByColumn: quarter
+		summarizeBy: none
+		sourceColumn: quarter_short
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_date.parquet")),
+					Kept = Table.SelectColumns(Source, {"full_date", "year", "quarter_name", "year_month", "month_start_date"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"full_date", type date}, {"year", Int64.Type}, {"quarter_name", type text}, {"year_month", type text}, {"month_start_date", type date}}),
+					WithQuarter = Table.AddColumn(Typed, "quarter", each Text.From([year]) & " " & Text.Start([quarter_name], 2), type text),
+					WithMonth = Table.AddColumn(WithQuarter, "month", each Date.ToText([month_start_date], "MMM yyyy", "en-US"), type text),
+					WithShort = Table.AddColumn(WithMonth, "quarter_short", each Text.End([quarter], 2) & " " & Text.Middle([quarter], 2, 2), type text)
+				in
+					WithShort

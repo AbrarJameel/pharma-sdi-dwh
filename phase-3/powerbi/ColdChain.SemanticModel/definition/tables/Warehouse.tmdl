@@ -1,0 +1,21 @@
+table Warehouse
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column warehouse_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+	partition Warehouse = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_warehouse.parquet")),
+					Kept = Table.SelectColumns(Source, {"warehouse_id", "warehouse_name"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"warehouse_id", type text}, {"warehouse_name", type text}})
+				in
+					Typed

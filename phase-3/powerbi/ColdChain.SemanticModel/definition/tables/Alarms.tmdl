@@ -1,0 +1,94 @@
+table Alarms
+
+	column event_key
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: event_key
+
+	column event_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: event_type
+
+	column place
+		dataType: string
+		summarizeBy: none
+		sourceColumn: place
+
+	column start_ts
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: start_ts
+
+	column severity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: severity
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column storage_zone_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: storage_zone_id
+
+	column shipment_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: shipment_id
+
+	column duration_hours
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: duration_hours
+
+	column peak_deviation
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: peak_deviation
+
+	column lots_exposed
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: lots_exposed
+
+	column value_exposed_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: value_exposed_usd
+
+	column stock_at_risk
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: stock_at_risk
+
+	column disposition
+		dataType: string
+		summarizeBy: none
+		sourceColumn: disposition
+
+	column start_date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: start_date
+
+	partition Alarms = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_events.parquet")),
+					Kept = Table.SelectColumns(Source, {"event_key", "event_type", "place", "start_ts", "severity", "warehouse_id", "storage_zone_id", "shipment_id", "duration_hours", "peak_deviation", "lots_exposed", "value_exposed_usd", "stock_at_risk", "disposition"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"event_key", Int64.Type}, {"event_type", type text}, {"place", type text}, {"start_ts", type datetime}, {"severity", type text}, {"warehouse_id", type text}, {"storage_zone_id", type text}, {"shipment_id", type text}, {"duration_hours", type number}, {"peak_deviation", type number}, {"lots_exposed", Int64.Type}, {"value_exposed_usd", type number}, {"stock_at_risk", type logical}, {"disposition", type text}}),
+					WithDate = Table.AddColumn(Typed, "start_date", each Date.From([start_ts]), type date)
+				in
+					WithDate

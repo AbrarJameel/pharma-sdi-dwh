@@ -1,0 +1,77 @@
+table Trips
+
+	column shipment_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: shipment_id
+
+	column carrier_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: carrier_id
+
+	column transport_mode
+		dataType: string
+		summarizeBy: none
+		sourceColumn: transport_mode
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column dispatch_date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: dispatch_date
+
+	column readings
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: readings
+
+	column max_c
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: max_c
+
+	column max_allowed_c
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: max_allowed_c
+
+	column hours_out_of_range
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: hours_out_of_range
+
+	column critical_shocks
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: critical_shocks
+
+	column excursion_flag_on_paper
+		dataType: string
+		summarizeBy: none
+		sourceColumn: excursion_flag_on_paper
+
+	column trip_result
+		dataType: string
+		summarizeBy: none
+		sourceColumn: trip_result
+
+	partition Trips = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_shipment.parquet")),
+					Kept = Table.SelectColumns(Source, {"shipment_id", "carrier_id", "transport_mode", "warehouse_id", "dispatch_date", "readings", "max_c", "max_allowed_c", "hours_out_of_range", "critical_shocks", "excursion_flag_on_paper", "trip_result"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"shipment_id", type text}, {"carrier_id", type text}, {"transport_mode", type text}, {"warehouse_id", type text}, {"dispatch_date", type date}, {"readings", Int64.Type}, {"max_c", type number}, {"max_allowed_c", type number}, {"hours_out_of_range", type number}, {"critical_shocks", Int64.Type}, {"excursion_flag_on_paper", type text}, {"trip_result", type text}})
+				in
+					Typed

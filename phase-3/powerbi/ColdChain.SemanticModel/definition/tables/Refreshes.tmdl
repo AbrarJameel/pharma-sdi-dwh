@@ -1,0 +1,65 @@
+table Refreshes
+
+	column refresh_no
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: refresh_no
+
+	column readings
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: readings
+
+	column first_event
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: first_event
+
+	column last_event
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: last_event
+
+	column temperature_events
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: temperature_events
+
+	column temperature_events_with_stock
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: temperature_events_with_stock
+
+	column critical_events
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: critical_events
+
+	column hours_out_of_range
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: hours_out_of_range
+
+	column trips_with_excursion
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: trips_with_excursion
+
+	partition Refreshes = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_refresh_history.parquet")),
+					Kept = Table.SelectColumns(Source, {"refresh_no", "readings", "first_event", "last_event", "temperature_events", "temperature_events_with_stock", "critical_events", "hours_out_of_range", "trips_with_excursion"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"refresh_no", Int64.Type}, {"readings", type number}, {"first_event", type datetime}, {"last_event", type datetime}, {"temperature_events", Int64.Type}, {"temperature_events_with_stock", Int64.Type}, {"critical_events", Int64.Type}, {"hours_out_of_range", type number}, {"trips_with_excursion", Int64.Type}})
+				in
+					Typed

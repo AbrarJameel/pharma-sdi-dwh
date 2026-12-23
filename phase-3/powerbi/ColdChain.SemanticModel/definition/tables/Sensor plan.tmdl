@@ -1,0 +1,48 @@
+table 'Sensor plan'
+
+	column priority
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: priority
+
+	column device_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: device_id
+
+	column from_zone
+		dataType: string
+		summarizeBy: none
+		sourceColumn: from_zone
+
+	column to_zone
+		dataType: string
+		summarizeBy: none
+		sourceColumn: to_zone
+
+	column to_warehouse
+		dataType: string
+		summarizeBy: none
+		sourceColumn: to_warehouse
+
+	column zone_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zone_type
+
+	column value_now_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: value_now_usd
+
+	partition 'Sensor plan' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_sensor_plan.parquet")),
+					Kept = Table.SelectColumns(Source, {"priority", "device_id", "from_zone", "to_zone", "to_warehouse", "zone_type", "value_now_usd"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"priority", Int64.Type}, {"device_id", type text}, {"from_zone", type text}, {"to_zone", type text}, {"to_warehouse", type text}, {"zone_type", type text}, {"value_now_usd", type number}})
+				in
+					Typed

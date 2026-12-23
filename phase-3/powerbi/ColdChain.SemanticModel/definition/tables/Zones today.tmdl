@@ -1,0 +1,48 @@
+table 'Zones today'
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column storage_zone_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: storage_zone_id
+
+	column zone_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zone_type
+
+	column has_sensor
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_sensor
+
+	column lots_now
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: lots_now
+
+	column value_now_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: value_now_usd
+
+	column zone_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zone_status
+
+	partition 'Zones today' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_zone_status.parquet")),
+					Kept = Table.SelectColumns(Source, {"warehouse_id", "storage_zone_id", "zone_type", "has_sensor", "lots_now", "value_now_usd", "zone_status"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"warehouse_id", type text}, {"storage_zone_id", type text}, {"zone_type", type text}, {"has_sensor", type logical}, {"lots_now", Int64.Type}, {"value_now_usd", type number}, {"zone_status", type text}})
+				in
+					Typed

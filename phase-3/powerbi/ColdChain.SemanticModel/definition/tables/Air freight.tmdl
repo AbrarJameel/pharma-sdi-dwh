@@ -1,0 +1,78 @@
+table 'Air freight'
+
+	column shipment_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: shipment_id
+
+	column dispatch_date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: dispatch_date
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column medicine_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: medicine_id
+
+	column generic_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: generic_name
+
+	column packs
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: packs
+
+	column air_freight_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: air_freight_usd
+
+	column road_freight_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: road_freight_usd
+
+	column extra_cost_usd
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: extra_cost_usd
+
+	column road_days
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: road_days
+
+	column cover_days_at_dispatch
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: cover_days_at_dispatch
+
+	column verdict
+		dataType: string
+		summarizeBy: none
+		sourceColumn: verdict
+
+	partition 'Air freight' = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_air_review.parquet")),
+					Kept = Table.SelectColumns(Source, {"shipment_id", "dispatch_date", "warehouse_id", "medicine_id", "generic_name", "packs", "air_freight_usd", "road_freight_usd", "extra_cost_usd", "road_days", "cover_days_at_dispatch", "verdict"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"shipment_id", type text}, {"dispatch_date", type date}, {"warehouse_id", type text}, {"medicine_id", type text}, {"generic_name", type text}, {"packs", Int64.Type}, {"air_freight_usd", type number}, {"road_freight_usd", type number}, {"extra_cost_usd", type number}, {"road_days", type number}, {"cover_days_at_dispatch", type number}, {"verdict", type text}})
+				in
+					Typed

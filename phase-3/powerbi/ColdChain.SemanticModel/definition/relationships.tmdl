@@ -1,0 +1,67 @@
+relationship r01
+	fromColumn: 'Zone day'.day
+	toColumn: Date.full_date
+
+relationship r02
+	fromColumn: Alarms.start_date
+	toColumn: Date.full_date
+
+relationship r03
+	fromColumn: Deliveries.dispatch_date
+	toColumn: Date.full_date
+
+relationship r04
+	fromColumn: Trips.dispatch_date
+	toColumn: Date.full_date
+
+relationship r05
+	fromColumn: 'Air freight'.dispatch_date
+	toColumn: Date.full_date
+
+relationship r06
+	fromColumn: Evidence.month_start_date
+	toColumn: Date.full_date
+
+relationship r07
+	fromColumn: Deliveries.carrier_id
+	toColumn: Carrier.carrier_id
+
+relationship r08
+	fromColumn: Trips.carrier_id
+	toColumn: Carrier.carrier_id
+
+relationship r09
+	fromColumn: Deliveries.medicine_id
+	toColumn: Medicine.medicine_id
+
+relationship r10
+	fromColumn: 'Zone day'.warehouse_id
+	toColumn: Warehouse.warehouse_id
+
+relationship r11
+	fromColumn: Alarms.warehouse_id
+	toColumn: Warehouse.warehouse_id
+
+relationship r12
+	fromColumn: 'Zones today'.warehouse_id
+	toColumn: Warehouse.warehouse_id
+
+relationship r13
+	fromColumn: 'Block list'.warehouse_id
+	toColumn: Warehouse.warehouse_id
+
+relationship r14
+	fromColumn: Deliveries.warehouse_id
+	toColumn: Warehouse.warehouse_id
+
+relationship r15
+	fromColumn: Trips.warehouse_id
+	toColumn: Warehouse.warehouse_id
+
+relationship r16
+	fromColumn: 'Air freight'.warehouse_id
+	toColumn: Warehouse.warehouse_id
+
+relationship r17
+	fromColumn: Evidence.warehouse_id
+	toColumn: Warehouse.warehouse_id

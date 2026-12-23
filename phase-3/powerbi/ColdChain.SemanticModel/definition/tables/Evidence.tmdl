@@ -1,0 +1,39 @@
+table Evidence
+
+	column month_start_date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start_date
+
+	column warehouse_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column zone_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zone_type
+
+	column lot_days
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: lot_days
+
+	column covered_lot_days
+		dataType: double
+		formatString: #,0.0
+		summarizeBy: none
+		sourceColumn: covered_lot_days
+
+	partition Evidence = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\trc_coverage_monthly.parquet")),
+					Kept = Table.SelectColumns(Source, {"month_start_date", "warehouse_id", "zone_type", "lot_days", "covered_lot_days"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"month_start_date", type date}, {"warehouse_id", type text}, {"zone_type", type text}, {"lot_days", type number}, {"covered_lot_days", type number}})
+				in
+					Typed

@@ -1,0 +1,356 @@
+table 'Key figures'
+
+	/// Value of all stock on the last day of the data
+	measure 'Stock value' = SUM('Zones today'[value_now_usd])
+		formatString: \$#,0
+
+	/// Stock in zones that have a sensor
+	measure 'Watched stock' = CALCULATE([Stock value], 'Zones today'[has_sensor] = TRUE())
+		formatString: \$#,0
+
+	/// Stock in zones without any sensor
+	measure 'Stock without a sensor' = CALCULATE([Stock value], 'Zones today'[has_sensor] = FALSE())
+		formatString: \$#,0
+
+	/// Share of the stock value in zones with a sensor
+	measure 'Stock watched %' = DIVIDE([Watched stock], [Stock value])
+		formatString: 0.0%
+
+	/// The same share after moving the idle sensors
+	measure 'Stock watched % after plan' = DIVIDE([Watched stock] + SUM('Sensor plan'[value_now_usd]), [Stock value])
+		formatString: 0.0%
+
+	/// Sensors in rooms that never held stock
+	measure 'Idle sensors' = CALCULATE(COUNTROWS('Zones today'), 'Zones today'[zone_status] = "Sensor in a room never used") + 0
+		formatString: #,0
+
+	/// Lots on the shelf that need a QA decision
+	measure 'Lots to block' = CALCULATE(COUNTROWS('Block list'), 'Block list'[packs_on_hand] > 0) + 0
+		formatString: #,0
+
+	/// Stock value of the lots to block
+	measure 'Value to block' = SUM('Block list'[value_on_hand_usd]) + 0
+		formatString: \$#,0
+
+	/// Packs of the lots to block
+	measure 'Packs to block' = SUM('Block list'[packs_on_hand]) + 0
+		formatString: #,0
+
+	/// Lots exposed in the last 90 days that already left the warehouse
+	measure 'Exposed value sent out' = CALCULATE(SUM('Block list'[value_exposed_usd]), 'Block list'[packs_on_hand] <= 0) + 0
+		formatString: \$#,0
+
+	/// Periods in which a room was outside its limits
+	measure 'Temperature alarms' = CALCULATE(COUNTROWS('Alarms'), 'Alarms'[event_type] = "Temperature", 'Alarms'[place] = "Warehouse")
+		formatString: #,0
+
+	/// Alarms while stock was in the room
+	measure 'Alarms with stock' = CALCULATE([Temperature alarms], 'Alarms'[stock_at_risk] = TRUE())
+		formatString: #,0
+
+	/// Alarms without any stock in the room
+	measure 'Alarms in an empty room' = CALCULATE([Temperature alarms], 'Alarms'[stock_at_risk] = FALSE())
+		formatString: #,0
+
+	/// Share of the alarms that matter
+	measure 'Alarms with stock %' = DIVIDE([Alarms with stock], [Temperature alarms])
+		formatString: 0.0%
+
+	/// Hours outside the allowed temperature
+	measure 'Hours out of range' = SUM('Zone day'[hours_out_of_range])
+		formatString: #,0
+
+	/// Largest distance from the allowed range in degrees C
+	measure 'Worst deviation' = MAX('Zone day'[worst_deviation_c])
+		formatString: 0.0
+
+	/// Worst reading as % of the limit of the room
+	measure 'Humidity % of limit' = MAX('Zone day'[humidity_of_limit_pct])
+		formatString: 0
+
+	/// Cell colour of the temperature heat map: only what matters is coloured
+	measure 'Heat colour' = SWITCH(TRUE(), [Hours out of range] > 24, "#D9042B", [Hours out of range] > 6, "#FF9F45", [Hours out of range] > 0, "#F1F2FF", "#FFFFFF")
+
+	/// Cell colour of the humidity heat map
+	measure 'Humidity colour' = SWITCH(TRUE(), [Humidity % of limit] > 110, "#FF9F45", [Humidity % of limit] > 100, "#FFE0BD", "#FFFFFF")
+
+	/// Share of lot-days with a temperature reading
+	measure 'Evidence %' = DIVIDE(SUM('Evidence'[covered_lot_days]), SUM('Evidence'[lot_days]))
+		formatString: 0.0%
+
+	/// Delivery lines
+	measure 'Delivery lines' = COUNTROWS('Deliveries')
+		formatString: #,0
+
+	/// Delivered on time and in full
+	measure 'OTIF %' = DIVIDE(SUM('Deliveries'[otif]), [Delivery lines])
+		formatString: 0.0%
+
+	/// Delivered on or before the promised day
+	measure 'On time %' = DIVIDE(SUM('Deliveries'[on_time]), [Delivery lines])
+		formatString: 0.0%
+
+	/// Every packed pack arrived
+	measure 'In full %' = DIVIDE(SUM('Deliveries'[in_full]), [Delivery lines])
+		formatString: 0.0%
+
+	/// Freight cost
+	measure 'Freight cost' = SUM('Deliveries'[freight_usd])
+		formatString: \$#,0
+
+	/// Freight cost per pack
+	measure 'Freight per pack' = DIVIDE([Freight cost], SUM('Deliveries'[packs]))
+		formatString: \$0.000
+
+	/// Fair cost comparison: 1,000 packs moved one mile
+	measure 'Freight per 1,000 pack-miles' = DIVIDE([Freight cost], SUM('Deliveries'[pack_miles])) * 1000
+		formatString: \$0.000
+
+	/// Freight cost per pack that arrived on time and in full
+	measure 'Freight per good pack' = DIVIDE([Freight cost], CALCULATE(SUM('Deliveries'[packs]), 'Deliveries'[otif] = 1))
+		formatString: \$0.000
+
+	/// Trips with a logger
+	measure 'Monitored trips' = CALCULATE(COUNTROWS('Trips'), 'Trips'[readings] > 0)
+		formatString: #,0
+
+	/// Trips with a shock above 3.5 g
+	measure 'Hard shock %' = IF(ISEMPTY('Deliveries'), BLANK(), DIVIDE(CALCULATE(COUNTROWS('Trips'), 'Trips'[critical_shocks] > 0), [Monitored trips]))
+		formatString: 0.0%
+
+	/// Trips outside the temperature range
+	measure 'Warm trips' = IF(ISEMPTY('Trips') || ISEMPTY('Deliveries'), BLANK(), CALCULATE(COUNTROWS('Trips'), 'Trips'[hours_out_of_range] > 0) + 0)
+		formatString: #,0
+
+	/// The logger shows an excursion, the delivery paper does not
+	measure 'Warm trips not reported' = CALCULATE([Warm trips], 'Trips'[excursion_flag_on_paper] = "N") + 0
+		formatString: #,0
+
+	/// Extra cost of air over road when stock was short
+	measure 'Air cost that was needed' = CALCULATE(SUM('Air freight'[extra_cost_usd]), 'Air freight'[verdict] = "Air was needed")
+		formatString: \$#,0
+
+	/// Extra cost of air over road when stock was high enough to wait for a truck
+	measure 'Air cost that was not needed' = IF(ISEMPTY('Air freight'), BLANK(), CALCULATE(SUM('Air freight'[extra_cost_usd]), 'Air freight'[verdict] = "Road was fast enough") + 0)
+		formatString: \$#,0
+
+	/// Last 365 days of the data
+	measure 'OTIF %, 12 months' = VAR d = MAX('As of'[data_as_of]) RETURN CALCULATE([OTIF %], FILTER(ALL('Date'), 'Date'[full_date] > d - 365 && 'Date'[full_date] <= d))
+		formatString: 0.0%
+
+	/// Last 365 days of the data
+	measure 'Freight cost, 12 months' = VAR d = MAX('As of'[data_as_of]) RETURN CALCULATE([Freight cost], FILTER(ALL('Date'), 'Date'[full_date] > d - 365 && 'Date'[full_date] <= d))
+		formatString: \$#,0
+
+	/// Last 365 days of the data
+	measure 'Air cost not needed, 12 months' = VAR d = MAX('As of'[data_as_of]) RETURN CALCULATE([Air cost that was not needed], FILTER(ALL('Date'), 'Date'[full_date] > d - 365 && 'Date'[full_date] <= d))
+		formatString: \$#,0
+
+	/// Last 365 days of the data
+	measure 'Hard shock %, 12 months' = VAR d = MAX('As of'[data_as_of]) RETURN CALCULATE([Hard shock %], FILTER(ALL('Date'), 'Date'[full_date] > d - 365 && 'Date'[full_date] <= d))
+		formatString: 0.0%
+
+	/// Goal for deliveries on time and in full
+	measure 'OTIF goal' = 0.95
+		formatString: 0.0%
+
+	/// Marks the carrier with the lowest OTIF
+	measure 'Lowest OTIF colour' = IF([OTIF %] = MINX(ALLSELECTED('Carrier'), [OTIF %]), "#E8730C", "#7683F4")
+
+	/// Marks the most expensive carrier
+	measure 'Highest freight colour' = IF([Freight per 1,000 pack-miles] = MAXX(ALLSELECTED('Carrier'), [Freight per 1,000 pack-miles]), "#E8730C", "#7683F4")
+
+	/// Cell colour of the lowest OTIF
+	measure 'Lowest OTIF cell' = IF([OTIF %] = MINX(ALLSELECTED('Carrier'), CALCULATE([OTIF %], ALL('Deliveries'[transport_mode]))), "#FF9F45")
+
+	/// Cell colour of the highest cost
+	measure 'Highest cost cell' = IF([Freight per good pack] = MAXX(ALLSELECTED('Carrier'), CALCULATE([Freight per good pack], ALL('Deliveries'[transport_mode]))), "#FF9F45")
+
+	/// Cell colour of the most shocks
+	measure 'Highest shock cell' = IF([Hard shock %] = MAXX(ALLSELECTED('Carrier'), CALCULATE([Hard shock %], ALL('Deliveries'[transport_mode]))), "#FF9F45")
+
+	/// The warehouse with the most unwatched stock
+	measure 'Largest gap' = IF([Stock without a sensor] = MAXX(ALLSELECTED('Warehouse'), [Stock without a sensor]), [Stock without a sensor])
+		formatString: \$#,0
+
+	/// Unwatched stock of the other warehouses
+	measure 'No sensor' = IF(ISBLANK([Largest gap]), [Stock without a sensor])
+		formatString: \$#,0
+
+	/// Alarms with stock in the month with the most of them
+	measure 'Peak month' = VAR y = YEAR(MAX('As of'[data_as_of])) RETURN IF([Alarms with stock] = MAXX(FILTER(ALL('Date'[month], 'Date'[year_month], 'Date'[year]), 'Date'[year] >= y - 1), [Alarms with stock]), [Alarms with stock])
+		formatString: #,0
+
+	/// Alarms with stock in the other months
+	measure 'Stock in the room' = IF(ISBLANK([Peak month]), [Alarms with stock])
+		formatString: #,0
+
+	/// Headline
+	measure 'T Spread' = VAR t = FILTER(VALUES('Carrier'[carrier_name]), NOT ISBLANK([OTIF %])) RETURN "Best and worst are " & FORMAT((MAXX(t, [OTIF %]) - MINX(t, [OTIF %])) * 100, "0.0") & " points apart"
+
+	/// Two carriers must differ by more than this before it is more than chance (95 %, average number of lines)
+	measure 'Chance margin' = VAR n = DIVIDE([Delivery lines], COUNTROWS(FILTER(VALUES('Carrier'[carrier_name]), NOT ISBLANK([OTIF %])))) RETURN 1.96 * SQRT(2 * [OTIF %] * (1 - [OTIF %]) / n)
+		formatString: 0.0%
+
+	/// How sure we are
+	measure 'T Chance' = VAR t = FILTER(VALUES('Carrier'[carrier_name]), NOT ISBLANK([OTIF %])) VAR g = MAXX(t, [OTIF %]) - MINX(t, [OTIF %]) RETURN "Goal 95 % = dashed line. A gap under " & FORMAT([Chance margin] * 100, "0") & " points can be chance"
+
+	/// Small values step back
+	measure 'Heat text colour' = SWITCH(TRUE(), [Hours out of range] > 24, "#FFFFFF", [Hours out of range] > 6, "#17123F", [Hours out of range] > 0, "#5A57A6", "#C3C6EE")
+
+	/// Values inside the limit step back
+	measure 'Humidity text colour' = IF([Humidity % of limit] > 100, "#17123F", "#5A57A6")
+
+	/// Headline of page 1
+	measure 'T Summary' = "Only " & FORMAT([Stock watched %], "0.0%") & " of the stock is watched, and " & [Lots to block] & " lots must be blocked now"
+
+	/// Comparison
+	measure 'T Watched' = "of " & FORMAT([Stock value], "$#,0") & " stock. Expected after moving " & COUNTROWS('Sensor plan') & " sensors: " & FORMAT([Stock watched % after plan], "0.0%")
+
+	/// Comparison
+	measure 'T Block' = FORMAT([Value to block], "$#,0") & " on the shelf"
+
+	/// Comparison
+	measure 'T Sent' = CALCULATE(COUNTROWS('Block list'), 'Block list'[packs_on_hand] <= 0) + 0 & " to check for a recall"
+
+	/// Comparison
+	measure 'T OTIF 12' = FORMAT(ABS([OTIF %, 12 months] - [OTIF goal]) * 100, "0.0") & IF([OTIF %, 12 months] < [OTIF goal], " points below", " points above") & " 95 %"
+
+	/// Comparison
+	measure 'T Air 12' = FORMAT(DIVIDE([Air cost not needed, 12 months], [Freight cost, 12 months]), "0.0%") & " of the freight cost"
+
+	/// Headline
+	measure 'T Gap' = VAR t = TOPN(1, ALL('Warehouse'[warehouse_name]), [Stock without a sensor]) RETURN MAXX(t, 'Warehouse'[warehouse_name]) & " has the largest gap"
+
+	/// Headline
+	measure 'T Alarms' = VAR y = YEAR(MAX('As of'[data_as_of])) VAR d = FILTER(ALL('Date'), 'Date'[year] >= y - 1) VAR e = CALCULATE(DIVIDE([Alarms in an empty room], [Temperature alarms]), d) VAR m = TOPN(1, SUMMARIZE(d, 'Date'[year_month]), CALCULATE([Alarms with stock]), DESC, 'Date'[year_month], DESC) RETURN FORMAT(e, "0%") & " of the alarms came from empty rooms. Alarms that matter peaked in " & IFERROR(FORMAT(DATEVALUE(MAXX(m, 'Date'[year_month]) & "-01"), "mmmm yyyy"), "-")
+
+	/// Headline
+	measure 'T List' = [Lots to block] & " lots to block, " & CALCULATE(COUNTROWS('Block list'), 'Block list'[packs_on_hand] <= 0) + 0 & " to check for a recall"
+
+	/// Headline
+	measure 'T Block list' = "1. Block " & [Lots to block] & " lots, check " & CALCULATE(COUNTROWS('Block list'), 'Block list'[packs_on_hand] <= 0) + 0 & " for a recall"
+
+	/// Headline of page 2
+	measure 'T Heat' = VAR t = ADDCOLUMNS(SUMMARIZE('Zone day', 'Zone day'[storage_zone_id], 'Date'[year_month]), "h", [Hours out of range]) VAR m = TOPN(1, t, [h], DESC, 'Zone day'[storage_zone_id]) RETURN "Room " & MAXX(m, 'Zone day'[storage_zone_id]) & " was worst: " & FORMAT(MAXX(m, [h]), "0") & " hours out of range in " & IFERROR(FORMAT(DATEVALUE(MAXX(m, 'Date'[year_month]) & "-01"), "mmmm yyyy"), "-")
+
+	/// Headline
+	measure 'T Heat rooms' = VAR t = ADDCOLUMNS(SUMMARIZE('Zone day', 'Zone day'[storage_zone_id], 'Date'[year_month]), "h", [Hours out of range]) RETURN "Hours outside the temperature limits: " & COUNTROWS(FILTER(t, [h] > 24)) + 0 & " of " & FORMAT(COUNTROWS(t), "#,0") & " values are serious"
+
+	/// Headline
+	measure 'T Humidity' = COUNTROWS(FILTER(VALUES('Warehouse'[warehouse_id]), [Humidity % of limit] > 100)) + 0 & " of " & COUNTROWS(FILTER(VALUES('Warehouse'[warehouse_id]), NOT ISBLANK([Humidity % of limit]))) & " warehouses were too humid"
+
+	/// Headline
+	measure 'T Trips' = [Warm trips] + 0 & IF([Warm trips] = 1, " warm trip, ", " warm trips, ") & [Warm trips not reported] & " not reported on paper"
+
+	/// Headline of page 3
+	measure 'T Carriers' = VAR n = COUNTROWS(FILTER(VALUES('Carrier'[carrier_name]), [OTIF %] >= [OTIF goal])) + 0 VAR w = TOPN(1, FILTER(VALUES('Carrier'[carrier_name]), NOT ISBLANK([OTIF %])), [OTIF %], ASC) RETURN IF(n = 0, "No carrier reaches", n & " carrier(s) reach") & " the 95 % goal, " & MAXX(w, 'Carrier'[carrier_name]) & " is lowest"
+
+	/// Question of page 3 with the chosen period
+	measure 'T Period' = "Who keeps the promise, and at what price? OTIF = on time and in full. Shown: " & IF(HASONEVALUE('Date'[period]), IF(MAX('Date'[period]) = "Earlier", "before the last 12 months", "last 12 months"), "all years")
+
+	/// Comparison
+	measure 'T OTIF' = FORMAT(ABS([OTIF %] - [OTIF goal]) * 100, "0.0") & IF([OTIF %] < [OTIF goal], " points below", " points above") & " 95 %"
+
+	/// Headline
+	measure 'T Cost' = VAR t = FILTER(VALUES('Carrier'[carrier_name]), NOT ISBLANK([Freight per 1,000 pack-miles])) VAR h = TOPN(1, t, [Freight per 1,000 pack-miles], DESC) VAR l = MINX(t, [Freight per 1,000 pack-miles]) RETURN MAXX(h, 'Carrier'[carrier_name]) & ": " & FORMAT(DIVIDE(MAXX(h, [Freight per 1,000 pack-miles]), l), "0.0") & " times the cheapest"
+
+	/// Headline
+	measure 'T Air' = FORMAT(DIVIDE([Air cost that was not needed], [Air cost that was not needed] + [Air cost that was needed]), "0%") & " of the extra air cost was avoidable"
+
+	/// Comparison
+	measure 'T Air share' = FORMAT(DIVIDE([Air cost that was not needed], [Freight cost]), "0.0%") & " of the freight cost"
+
+	/// Comparison
+	measure 'T Lines' = "for " & FORMAT([Delivery lines], "#,0") & " delivery lines"
+
+	/// Comparison
+	measure 'T Shock' = "of " & FORMAT([Monitored trips], "#,0") & " trips with a logger"
+
+	/// Headline
+	measure 'T Trend' = VAR t = FILTER(VALUES('Date'[quarter]), NOT ISBLANK([OTIF %])) RETURN "Below the 95 % goal in " & COUNTROWS(FILTER(t, [OTIF %] < [OTIF goal])) + 0 & " of " & COUNTROWS(t) & " quarters"
+
+	/// Headline of page 4
+	measure 'T Actions' = "Block " & [Lots to block] & " lots today, then move " & COUNTROWS('Sensor plan') & " idle sensors"
+
+	/// Comparison
+	measure 'T Today' = "Today " & FORMAT([Stock watched %], "0.0%") & ". Not done yet: move " & COUNTROWS('Sensor plan') & " idle sensors"
+
+	/// Headline
+	measure 'T Plan' = "2. Move " & COUNTROWS('Sensor plan') & " idle sensors to watch " & FORMAT(SUM('Sensor plan'[value_now_usd]), "$#,0") & " more stock"
+
+	/// Comparison
+	measure 'T Gain' = "+" & FORMAT(([Stock watched % after plan] - [Stock watched %]) * 100, "0.0") & " points, no new sensor"
+
+	/// Comparison
+	measure 'T Unwatched' = FORMAT([Stock without a sensor], "$#,0") & " is not watched"
+
+	/// Headline
+	measure 'T Road' = "3. Use road: " & CALCULATE(COUNTROWS('Air freight'), 'Air freight'[verdict] = "Road was fast enough") & " of " & CALCULATE(COUNTROWS('Air freight'), ALL('Air freight'[verdict])) & " air deliveries were not needed"
+
+	/// Headline
+	measure 'T Evidence' = VAR d = MAX('As of'[data_as_of]) RETURN "On a normal day only " & FORMAT(CALCULATE([Evidence %], FILTER(ALL('Date'), 'Date'[full_date] > EOMONTH(d, -3) && 'Date'[full_date] <= d)), "0%") & " of the lots have a temperature reading"
+
+	/// Headline
+	measure 'T Refresh' = VAR n = MAX('Refreshes'[refresh_no]) VAR f = FILTER('Refreshes', 'Refreshes'[refresh_no] = n) RETURN "Refresh " & n & " added " & FORMAT(SUMX(f, 'Refreshes'[readings]), "#,0") & " readings and " & SUMX(f, 'Refreshes'[temperature_events_with_stock]) & " alarms with stock"
+
+	/// Filled red = already sent out, needs a recall check
+	measure 'Action colour' = IF(LEFT(MAX('Block list'[action]), 6) = "Recall", "#D9042B", "#FFFFFF")
+
+	/// Short text for the action list
+	measure 'Action short' = IF(ISEMPTY('Block list'), BLANK(), IF(LEFT(MAX('Block list'[action]), 6) = "Recall", "Recall check", "Block now"))
+
+	/// Red = act now
+	measure 'Action text colour' = IF(LEFT(MAX('Block list'[action]), 6) = "Recall", "#FFFFFF", "#D9042B")
+
+	/// Last day of the data
+	measure 'Data until' = FORMAT(MAX('As of'[data_as_of]), "d mmm yyyy")
+
+	/// Text of the tile: Share of the stock value in zones with a sensor
+	measure 'T Stock watched % tile' = FORMAT([Stock watched %], "0.0%")
+
+	/// Text of the tile: Lots on the shelf that need a QA decision
+	measure 'T Lots to block tile' = FORMAT([Lots to block], "#,0")
+
+	/// Text of the tile: Lots exposed in the last 90 days that already left the warehouse
+	measure 'T Exposed value sent out tile' = FORMAT([Exposed value sent out], "$#,0")
+
+	/// Text of the tile: Last 365 days of the data
+	measure 'T OTIF %, 12 months tile' = FORMAT([OTIF %, 12 months], "0.0%")
+
+	/// Text of the tile: Last 365 days of the data
+	measure 'T Air cost not needed, 12 months tile' = FORMAT([Air cost not needed, 12 months], "$#,0")
+
+	/// Text of the tile: Delivered on time and in full
+	measure 'T OTIF % tile' = FORMAT([OTIF %], "0.0%")
+
+	/// Text of the tile: Extra cost of air over road when stock was high enough to wait for a truck
+	measure 'T Air cost that was not needed tile' = FORMAT([Air cost that was not needed], "$#,0")
+
+	/// Text of the tile: Trips with a shock above 3.5 g
+	measure 'T Hard shock % tile' = FORMAT([Hard shock %], "0.0%")
+
+	/// Text of the tile: Freight cost
+	measure 'T Freight cost tile' = FORMAT([Freight cost], "$#,0")
+
+	/// Text of the tile: Fair cost comparison: 1,000 packs moved one mile
+	measure 'T Freight per 1,000 pack-miles tile' = FORMAT([Freight per 1,000 pack-miles], "$0.000")
+
+	/// Text of the tile: The same share after moving the idle sensors
+	measure 'T Stock watched % after plan tile' = FORMAT([Stock watched % after plan], "0.0%")
+
+	/// Text of the tile: The logger shows an excursion, the delivery paper does not
+	measure 'T Warm trips not reported tile' = FORMAT([Warm trips not reported], "#,0")
+
+	/// Text of the tile: Sensors in rooms that never held stock
+	measure 'T Idle sensors tile' = FORMAT([Idle sensors], "#,0")
+
+	column Info
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Info
+
+	partition 'Key figures' = m
+		mode: import
+		source = #table(type table [Info = text], {{"All measures of the model"}})
