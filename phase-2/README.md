@@ -83,4 +83,4 @@ set `SDI_PG_DSN`, `SDI_DATA_DIR`, `SDI_WAREHOUSE_DIR`, then `python scripts/run_
 
 ## Group & demo video
 * Abrar Jameel Khatri (ERP 36241) · Muhammad Taqi Salehi (ERP 36235) – see GROUP_MEMBERS.md
-* Demo video – Phase 2: _link to be added_
+* Demo video – Phase 2: [Watch on Google Drive](https://drive.google.com/file/d/1OnsSZ8tieBmoMg2PvDlp9Ig3LbR1YHz-/view?usp=sharing)

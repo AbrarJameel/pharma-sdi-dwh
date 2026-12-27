@@ -19,7 +19,7 @@ Milestone 2 builds on Milestone 1: its folder contains the full pipeline plus th
 
 | Folder | Scope | Report | Excel | Demo video |
 |---|---|---|---|---|
-| [**phase-2**](phase-2) | Inventory mart (02 manufacturing, 03 deliveries, 04 warehouse snapshots) with DWH + BI, refreshed twice (DE dashboard 9, BI dashboards 10-12) | [Phase.2.Report.pdf](phase-2/docs/Phase.2.Report.pdf) | [Phase.2.DWH.Excel.xlsx](phase-2/docs/Phase.2.DWH.Excel.xlsx) · [Phase.2.BI.Excel.xlsx](phase-2/docs/Phase.2.BI.Excel.xlsx) | _link to be added_ |
+| [**phase-2**](phase-2) | Inventory mart (02 manufacturing, 03 deliveries, 04 warehouse snapshots) with DWH + BI, refreshed twice (DE dashboard 9, BI dashboards 10-12) | [Phase.2.Report.pdf](phase-2/docs/Phase.2.Report.pdf) | [Phase.2.DWH.Excel.xlsx](phase-2/docs/Phase.2.DWH.Excel.xlsx) · [Phase.2.BI.Excel.xlsx](phase-2/docs/Phase.2.BI.Excel.xlsx) | [Watch](https://drive.google.com/file/d/1OnsSZ8tieBmoMg2PvDlp9Ig3LbR1YHz-/view?usp=sharing) |
 
 Phase 2 builds on Phase 1: its folder runs the whole pipeline (SDI mart + BI) and adds the inventory mart, conformed with
 Phase 1 through DimMedicine and DimDate (stockout vs overstock, near-expiry risk matrix, FEFO compliance).
