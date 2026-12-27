@@ -7,7 +7,9 @@
 
 **Milestone 2 (BI layer):** Abrar Jameel Khatri – gold tables, serving layer, BI dashboards 5–8 · Muhammad Taqi Salehi – SDI.Excel.BI, Phase.1.BI.Report, BI demo video.
 
-**Phase 2 (inventory mart):** Abrar Jameel Khatri – inventory DAG (inv_04, dynamic partition mapping), dimensional model and gold metrics, dashboards 9–12 · Muhammad Taqi Salehi – inventory data generator and scenarios, Phase.2.DWH.Excel and Phase.2.BI.Excel, Phase.2.Report, demo video.
+**Phase 2 (inventory mart):** Abrar Jameel Khatri – inventory DAG (inv_04, dynamic partition mapping), dimensional model and gold metrics, dashboards 9–14 · Muhammad Taqi Salehi – inventory data generator and scenarios, Phase.2.DWH.Excel and Phase.2.BI.Excel, Phase.2.Report, demo video.
+
+**Phase 3 (traceability mart):** Abrar Jameel Khatri – sensor stream and traceability DAGs (iot_05, trc_06), dimensional model and result tables, Grafana dashboards 15–19 · Muhammad Taqi Salehi – sensor data generator and test events, Power BI report, Phase.3.DWH.Excel and Phase.3.BI.Excel, Phase.3.Report · Both – demo video.
 
 **Course:** Data Analytics and Warehousing — IBA Karachi, Fall 2026
 
