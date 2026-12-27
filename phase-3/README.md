@@ -23,12 +23,12 @@
 ```
 
 ## Data mart (DuckDB)
-| Table | Type | Grain |
+| Table | Type | Grain (what one row means) |
 |---|---|---|
-| `dwh.fact_sensor_reading` | transaction | one sensor reading, with its distance from the allowed range |
-| `dwh.fact_hourly_exposure` | aggregate | sensor × hour: min / avg / max, minutes outside, degree-hours |
-| `dwh.fact_excursion_event` | accumulating snapshot | one alarm period of one sensor (temperature, humidity, shock, sensor silent) |
-| `dwh.fact_lot_exposure` | bridge | alarm × warehouse lot, with the proposed decision for QA |
+| `dwh.fact_sensor_reading` | transaction | **Every row of this fact table is one reading from one sensor.** It shows the temperature, humidity and shock, and how far the temperature was outside the limit. |
+| `dwh.fact_hourly_exposure` | aggregate | **Every row of this fact table is one sensor in one hour.** It shows the lowest, average and highest temperature, and how many minutes were outside the limit. |
+| `dwh.fact_excursion_event` | accumulating snapshot | **Every row of this fact table is one alarm of one sensor, from start to end.** The alarm can be for temperature, humidity, shock, or a sensor that stopped sending data. |
+| `dwh.fact_lot_exposure` | bridge | **Every row of this fact table is one lot that was affected by one alarm.** It shows the packs and their value, and what we suggest to QA (quality team). |
 | `dwh.dim_device`, `dim_storage_zone`, `dim_vehicle`, `dim_telemetry_profile`, `dim_hour` | new dimensions | vehicle = carrier × transport mode (the files have no truck number) |
 | `dim_medicine`, `dim_batch`, `dim_warehouse`, `dim_carrier`, `dim_date` | conformed | shared with Phases 1 and 2 |
 

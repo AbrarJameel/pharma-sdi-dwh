@@ -24,11 +24,11 @@
 ```
 
 ## Phase 2 data mart (DuckDB)
-| Table | Type | Grain / notes |
+| Table | Type | Grain (what one row means) / notes |
 |---|---|---|
-| `dwh.fact_inventory_snapshot` | periodic snapshot | warehouse lot × day; semi-additive balances, additive flows, days to expiry, stock value; loaded per SnapshotDate month |
-| `dwh.fact_manufacturing_batch` | accumulating snapshot | manufacturing order; 7 milestone dates, quantities, yield, delays, costs |
-| `dwh.fact_inbound_delivery` | transaction | shipment line plant → warehouse; OTIF flags, damage / short, freight |
+| `dwh.fact_inventory_snapshot` | periodic snapshot | **Every row of this fact table is one lot in one warehouse on one day.** It shows how many packs were there, how many came in and went out, their value, and the days left until expiry. |
+| `dwh.fact_manufacturing_batch` | accumulating snapshot | **Every row of this fact table is one manufacturing order.** It shows the important dates (from order to release and expiry), the packs planned and produced, the delay, and the cost. |
+| `dwh.fact_inbound_delivery` | transaction | **Every row of this fact table is one line of a shipment from a plant to a warehouse.** It shows the packs sent and received, damaged or missing packs, if it came on time and in full, and the freight cost. |
 | `dwh.dim_warehouse`, `dim_plant`, `dim_carrier` | SCD Type 1 | |
 | `dwh.dim_batch` | SCD1 + **inferred members** | batch keys first seen in a lot snapshot are created from it and upgraded when the 02 row arrives |
 | `dwh.dim_inventory_profile` | junk dimension | 7 status flags (stockout, near-expiry, FEFO, cycle count, ...) |
