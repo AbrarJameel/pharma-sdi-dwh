@@ -155,7 +155,7 @@ def dwh_workbook():
            "Everything about how the Phase-2 mart is built: sources, oversampling, ingestion, dimensional model, ETL, partitions, "
            "data quality, storage and query layer. The BI side (KPIs, dashboards, insights) is in Phase.2.BI.Excel.", sheets,
            ["Numbers come from the run of record (R0 -> R1 -> R2). Cells in black bold are live Excel formulas over the data on the same sheet.",
-            "Blue cells are inputs / assumptions you can change. Every sheet freezes its header row; click a sheet name above to jump to it."])
+            "Blue cells are inputs / assumptions you can change. Most tables keep their header row fixed when you scroll; click a sheet name above to jump to it."])
 
     # ---------------------------------------------------------------- Requirements
     ws = wb.create_sheet("Requirements")

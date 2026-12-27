@@ -49,7 +49,7 @@ def table(ws, df, r0, widths=None, fmt=None, header_fill=HEAD_FILL):
     if widths:
         for j, w in enumerate(widths, 1):
             ws.column_dimensions[get_column_letter(j)].width = w
-    ws.freeze_panes = ws.cell(r0 + 1, 1)
+    ws.freeze_panes = ws.cell(r0 + 1, 1) if r0 <= 8 else None      # a header far down would freeze most of the screen
     return r0 + len(df)
 
 
