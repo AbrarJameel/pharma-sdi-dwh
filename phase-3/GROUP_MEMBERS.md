@@ -19,4 +19,4 @@
 
 **Demo video – Phase 2:** [Watch on Google Drive](https://drive.google.com/file/d/1OnsSZ8tieBmoMg2PvDlp9Ig3LbR1YHz-/view?usp=sharing)
 
-**Demo video – Phase 3:** _link to be added_
+**Demo video – Phase 3:** [Watch on Google Drive](https://drive.google.com/file/d/1-s6dmzV6c2FRIkjxTWFmPgdXOABIqD8C/view?usp=sharing)

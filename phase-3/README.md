@@ -76,4 +76,4 @@ Power BI Desktop and press **Refresh**. After each pipeline refresh, press **Ref
 
 ## Group & demo video
 * Abrar Jameel Khatri (ERP 36241) · Muhammad Taqi Salehi (ERP 36235) – see GROUP_MEMBERS.md
-* Demo video – Phase 3: _link to be added_
+* Demo video – Phase 3: [Watch on Google Drive](https://drive.google.com/file/d/1-s6dmzV6c2FRIkjxTWFmPgdXOABIqD8C/view?usp=sharing)

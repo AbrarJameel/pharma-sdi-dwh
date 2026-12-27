@@ -28,7 +28,7 @@ Phase 1 through DimMedicine and DimDate (stockout vs overstock, near-expiry risk
 
 | Folder | Scope | Report | Excel | Demo video |
 |---|---|---|---|---|
-| [**phase-3**](phase-3) | Traceability mart (03 deliveries, 04 warehouse, 07 sensor stream), refreshed twice. Final dashboard in Power BI, live view in Grafana (15-19) | [Phase.3.Report.pdf](phase-3/docs/Phase.3.Report.pdf) | [Phase.3.DWH.Excel.xlsx](phase-3/docs/Phase.3.DWH.Excel.xlsx) · [Phase.3.BI.Excel.xlsx](phase-3/docs/Phase.3.BI.Excel.xlsx) | _link to be added_ |
+| [**phase-3**](phase-3) | Traceability mart (03 deliveries, 04 warehouse, 07 sensor stream), refreshed twice. Final dashboard in Power BI, live view in Grafana (15-19) | [Phase.3.Report.pdf](phase-3/docs/Phase.3.Report.pdf) | [Phase.3.DWH.Excel.xlsx](phase-3/docs/Phase.3.DWH.Excel.xlsx) · [Phase.3.BI.Excel.xlsx](phase-3/docs/Phase.3.BI.Excel.xlsx) | [Watch](https://drive.google.com/file/d/1-s6dmzV6c2FRIkjxTWFmPgdXOABIqD8C/view?usp=sharing) |
 
 Phase 3 builds on Phase 2: it links every temperature alarm to the lots in the room or on the trip, and shows how well the carriers deliver.
 
