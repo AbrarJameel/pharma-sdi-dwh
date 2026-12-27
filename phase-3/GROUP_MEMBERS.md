@@ -9,8 +9,6 @@
 
 **Phase 2 (inventory mart):** Abrar Jameel Khatri – inventory DAG (inv_04, dynamic partition mapping), dimensional model and gold metrics, dashboards 9–12 · Muhammad Taqi Salehi – inventory data generator and scenarios, Phase.2.DWH.Excel and Phase.2.BI.Excel, Phase.2.Report, demo video.
 
-**Phase 3 (traceability mart):** _who did what: to be filled in by the group_
-
 **Course:** Data Analytics and Warehousing — IBA Karachi, Fall 2026
 
 **Demo video – Milestone 1:** [Watch on Google Drive](https://drive.google.com/file/d/1MtFXZ5AStiq-OhJRx97FTPJOgQ9o_z7l/view?usp=sharing)
