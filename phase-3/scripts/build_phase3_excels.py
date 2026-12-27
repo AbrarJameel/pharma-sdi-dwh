@@ -273,11 +273,11 @@ def dwh_workbook():
     table(ws, pd.DataFrame(d, columns=["Dimension", "Type", "Key", "One row is", "Main attributes", "Table", "Rows", "Unknown member"]), 3, widths=[22, 16, 24, 28, 62, 28, 10, 16], fmt={"Rows": INT})
 
     ws = sheet(wb, "Facts", "Facts", w=7)
-    fct = [["FactSensorReading", "transaction", "one sensor reading", "temperature_c, humidity_pct, shock_g (not additive); temp_deviation_c", "event year / month (Parquet)", "dwh.fact_sensor_reading"], ["FactHourlyExposure", "aggregate", "sensor x hour", "out_of_range_minutes, degree_hours (additive); min / avg / max", "-", "dwh.fact_hourly_exposure"],
-           ["FactExcursionEvent", "accumulating snapshot", "one alarm period of one sensor", "duration_hours, degree_hours (additive); peak_value, mean_kinetic_temp_c", "-", "dwh.fact_excursion_event"], ["FactLotExposure", "bridge", "alarm x warehouse lot", "packs_exposed, value_exposed (only additive for different lots)", "-", "dwh.fact_lot_exposure"]]
+    fct = [["FactSensorReading", "transaction", "Every row of this fact table is one reading from one sensor.", "temperature_c, humidity_pct, shock_g (not additive); temp_deviation_c", "event year / month (Parquet)", "dwh.fact_sensor_reading"], ["FactHourlyExposure", "aggregate", "Every row of this fact table is one sensor in one hour.", "out_of_range_minutes, degree_hours (additive); min / avg / max", "-", "dwh.fact_hourly_exposure"],
+           ["FactExcursionEvent", "accumulating snapshot", "Every row of this fact table is one alarm of one sensor, from start to end.", "duration_hours, degree_hours (additive); peak_value, mean_kinetic_temp_c", "-", "dwh.fact_excursion_event"], ["FactLotExposure", "bridge", "Every row of this fact table is one lot that was affected by one alarm.", "packs_exposed, value_exposed (only additive for different lots)", "-", "dwh.fact_lot_exposure"]]
     for x in fct:
         x.append(int(dk(f"SELECT count(*) FROM {x[5]}").iloc[0, 0]))
-    table(ws, pd.DataFrame(fct, columns=["Fact", "Type", "Grain: one row is", "Measures", "Partitioned by", "Table", "Rows"]), 3, widths=[22, 22, 32, 70, 28, 28, 12], fmt={"Rows": INT})
+    table(ws, pd.DataFrame(fct, columns=["Fact", "Type", "Grain (what one row means)", "Measures", "Partitioned by", "Table", "Rows"]), 3, widths=[22, 22, 72, 70, 28, 28, 12], fmt={"Rows": INT})
 
     ws = sheet(wb, "Column_Dictionary", "Columns of the Phase-3 tables", w=4)
     cd = dk("""SELECT table_name, column_name, data_type, CASE WHEN column_name LIKE '%\\_key' ESCAPE '\\' THEN 'key' WHEN data_type LIKE 'DECIMAL%' OR data_type IN ('INTEGER','SMALLINT','DOUBLE','BIGINT') THEN 'measure / number' ELSE 'attribute' END AS role

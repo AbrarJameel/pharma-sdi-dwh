@@ -243,9 +243,9 @@ def architecture():
 
 def star():
     fig, ax = plt.subplots(figsize=(11, 7.0)); ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1.07)
-    box(ax, 0.36, 0.30, 0.28, 0.43, "FactInventorySnapshot (periodic)", ["grain: warehouse lot x day", "SnapshotDateKey, ExpiryDateKey (role)", "WarehouseKey, MedicineKey, BatchKey,", " InventoryProfileKey", "DD: SnapshotID, LotID, ShipmentID, Zone", "Opening/Closing/Available (semi-add.)", "Received/Shipped/Expired... (flows)", "DaysToExpiry, StockValueUSD"], C[1])
-    box(ax, 0.02, 0.62, 0.27, 0.36, "FactManufacturingBatch (accum.)", ["grain: manufacturing order", "Order/PlannedStart/ActualStart/", " Completion/Release/Expiry dates", "MedicineKey, PlantKey, BatchKey", "Planned/Actual/Rejected/Released", "Yield%, LeadTime, Delay, Costs"], C[1])
-    box(ax, 0.71, 0.62, 0.27, 0.36, "FactInboundDelivery (transaction)", ["grain: shipment line", "Dispatch/Promised/Delivery dates", "Medicine, Plant, Warehouse,", " Carrier, Batch keys", "Shipped/Received/Damaged/Short", "OTIF flags, Transit, Freight"], C[1])
+    box(ax, 0.36, 0.30, 0.28, 0.43, "FactInventorySnapshot (periodic)", ["1 row = 1 lot in 1 warehouse on 1 day", "SnapshotDateKey, ExpiryDateKey (role)", "WarehouseKey, MedicineKey, BatchKey,", " InventoryProfileKey", "DD: SnapshotID, LotID, ShipmentID, Zone", "Opening/Closing/Available (semi-add.)", "Received/Shipped/Expired... (flows)", "DaysToExpiry, StockValueUSD"], C[1])
+    box(ax, 0.02, 0.62, 0.27, 0.36, "FactManufacturingBatch (accum.)", ["1 row = 1 manufacturing order", "Order/PlannedStart/ActualStart/", " Completion/Release/Expiry dates", "MedicineKey, PlantKey, BatchKey", "Planned/Actual/Rejected/Released", "Yield%, LeadTime, Delay, Costs"], C[1])
+    box(ax, 0.71, 0.62, 0.27, 0.36, "FactInboundDelivery (transaction)", ["1 row = 1 line of a shipment", "Dispatch/Promised/Delivery dates", "Medicine, Plant, Warehouse,", " Carrier, Batch keys", "Shipped/Received/Damaged/Short", "OTIF flags, Transit, Freight"], C[1])
     box(ax, 0.36, 0.78, 0.28, 0.2, "DimDate (Type 0, conformed)", ["7 roles: snapshot, expiry, order,", " release, dispatch, promised, delivery"], C[0])
     box(ax, 0.02, 0.30, 0.27, 0.26, "DimMedicine (SCD2, conformed)", ["shared with the Phase-1 SDI mart", "point-in-time key on snapshot date", "WholesalePrice -> stock value", "lead time, safety stock, min shelf life"], C[2])
     box(ax, 0.71, 0.30, 0.27, 0.26, "DimWarehouse (SCD1)", ["WarehouseID, GLN, Name", "City, State, Region", "Type: Regional DC / Cold-chain hub", "TotalCapacityPacks"], C[2])

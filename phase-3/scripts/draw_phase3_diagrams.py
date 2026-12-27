@@ -39,8 +39,8 @@ def architecture():
 def star():
     f, ax = plt.subplots(figsize=(15, 9.2))
     ax.set_xlim(0, 150); ax.set_ylim(0, 92); ax.axis("off")
-    facts = {"r": (37, 62, "FactSensorReading", "1 row = 1 reading\ntemperature, humidity, shock,\nbattery, limits, deviation"), "h": (83, 62, "FactHourlyExposure", "1 row = sensor x hour\nmin/avg/max, minutes outside,\ndegree-hours"),
-             "e": (37, 26, "FactExcursionEvent", "1 row = 1 alarm period\nstart, detected, end,\npeak, mean kinetic temp."), "l": (83, 26, "FactLotExposure", "1 row = alarm x lot\npacks and value exposed,\ndecision for QA")}
+    facts = {"r": (37, 62, "FactSensorReading", "1 row = 1 reading\ntemperature, humidity, shock,\nbattery, limits, deviation"), "h": (83, 62, "FactHourlyExposure", "1 row = 1 sensor in 1 hour\nmin/avg/max, minutes outside,\ndegree-hours"),
+             "e": (37, 26, "FactExcursionEvent", "1 row = 1 alarm, 1 sensor\nstart, detected, end,\npeak, mean kinetic temp."), "l": (83, 26, "FactLotExposure", "1 row = 1 lot in 1 alarm\npacks and value exposed,\ndecision for QA")}
     dims = {"DimDevice": (0, 76, "new", "sensor or logger"), "DimStorageZone": (0, 60, "new", "room, limits, sensor yes/no"), "DimVehicle": (0, 44, "new", "carrier x transport mode"), "DimTelemetryProfile": (0, 28, "new", "7 flags (junk)"),
             "DimDate / DimHour": (59, 82, "old", "date is shared, hour is new"), "DimWarehouse": (124, 76, "old", "shared (Phase 2)"), "DimMedicine": (124, 60, "old", "shared (Phase 1, SCD2)"), "DimBatch": (124, 44, "old", "shared (Phase 2)"), "DimCarrier": (124, 28, "old", "shared (Phase 2)")}
     links = {"r": ["DimDevice", "DimStorageZone", "DimVehicle", "DimTelemetryProfile", "DimDate / DimHour"], "h": ["DimDate / DimHour"], "e": ["DimDevice", "DimStorageZone", "DimVehicle"], "l": ["DimWarehouse", "DimMedicine", "DimBatch", "DimCarrier"]}
@@ -87,8 +87,8 @@ def star_report():
         if n:
             ax.text(x + w / 2, y + h / 2 - 1.7, body, ha="center", va="center", fontsize=fs, color="#222", linespacing=1.25, zorder=4)
     ax.add_patch(FancyBboxPatch((33, 13.5), 65, 33, boxstyle="round,pad=0,rounding_size=1", fc="#FFF9EE", ec="#E0A84A", lw=1, ls="--", zorder=0))
-    b(35, 23, 27, 14, "FactSensorReading", "1 row = 1 reading", C["fact"]); b(69, 33, 27, 11, "FactHourlyExposure", "1 row = sensor x hour", C["fact"])
-    b(69, 16, 27, 11, "FactExcursionEvent", "1 row = 1 alarm period", C["fact"]); b(106, 16, 25, 11, "FactLotExposure", "1 row = alarm x lot", C["fact"])
+    b(35, 23, 27, 14, "FactSensorReading", "1 row = 1 reading", C["fact"]); b(69, 33, 27, 11, "FactHourlyExposure", "1 row = 1 sensor in 1 hour", C["fact"])
+    b(69, 16, 27, 11, "FactExcursionEvent", "1 row = 1 alarm, 1 sensor", C["fact"]); b(106, 16, 25, 11, "FactLotExposure", "1 row = 1 lot in 1 alarm", C["fact"])
     for y, t, d in ((39, "DimDevice", "sensor or logger"), (28.5, "DimStorageZone", "room and its limits"), (18, "DimVehicle", "carrier x transport mode")):     # used by all three facts in the frame
         b(0, y, 26, 8.5, t, d, C["dim"], 6.8); ln((26, y + 4.2), (29.5, y + 4.2))
     ln((29.5, 22.2), (29.5, 43.2)); ln((29.5, 32.7), (33, 32.7))

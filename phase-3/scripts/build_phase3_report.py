@@ -126,8 +126,8 @@ def build():
                f"<b>Quality:</b> {int(dq.get('PASS', 0))} of {int(dq.sum())} checks pass. The other one is the wrong delivery paper from step 3, a real finding. Four rules must hold, or nothing is published. New data is only appended; a second run adds nothing.",
                f"<b>Speed:</b> the result tables answer a dashboard query in {ql['pg']:.0f} ms on average in Postgres. The full star join needs {ql['raw']:.0f} ms in DuckDB."),
           P("<b>Generated data.</b> All 7 files get a new quarter, copied from the same quarter of 2025 with new matching keys. We put in four events on purpose, to test the dashboards: the cooling failure and the warm insulin trip in R1, the heat wave and the silent sensor in R2. <b>The dashboards found all four.</b>"),
-          crop("trc_star_report.png", 0, 9999, 5.8 * cm), P("Star schema (drawing). Grey line = key; a line to the dashed frame counts for all three facts inside. Orange arrow = source of a fact", CAP),
-          P("<b>Why four facts?</b> Each has its own level of detail: one reading, one hour, one alarm, one lot. So nothing is counted twice, and QA can go from an alarm to the lots. The shared dimensions connect this mart to Phases 1 and 2."),
+          crop("trc_star_report.png", 0, 9999, 5.4 * cm), P("Star schema (drawing). Grey line = key; a line to the dashed frame counts for all three facts inside. Orange arrow = source of a fact", CAP),
+          P("<b>Every row of these fact tables is</b> one reading from one sensor, one sensor in one hour, one alarm of one sensor, or one lot affected by one alarm. Nothing is counted twice, and QA can go from an alarm to the lots. The shared dimensions connect this mart to Phases 1 and 2."),
           P("6. Assumptions", H1), tbl([["Assumption", "Why", "Effect on the results"]] + ASSUMPTIONS, [6.7 * cm, 5.7 * cm, W - 12.4 * cm]),
           P("<b>Files:</b> Phase.3.DWH.Excel, Phase.3.BI.Excel, powerbi/ColdChain.pbix, code and DAGs are in the GitHub folder phase-3; demo video: see README.", SMALL)]
     doc.build(s, onFirstPage=footer, onLaterPages=footer)

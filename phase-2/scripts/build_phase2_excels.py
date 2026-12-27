@@ -351,11 +351,11 @@ def dwh_workbook():
     title(ws, "Phase-2 fact constellation", width=10)
     put_img(ws, "inv_star_schema.png", "A3", 980)
     grain = pd.DataFrame([
-        ["FactInventorySnapshot", "periodic snapshot", "one row per warehouse lot per day", dk("SELECT count(*) FROM dwh.fact_inventory_snapshot").iloc[0, 0]],
-        ["FactManufacturingBatch", "accumulating snapshot", "one row per manufacturing order (milestone dates filled as they happen)", dk("SELECT count(*) FROM dwh.fact_manufacturing_batch").iloc[0, 0]],
-        ["FactInboundDelivery", "transaction", "one row per shipment line (plant -> warehouse)", dk("SELECT count(*) FROM dwh.fact_inbound_delivery").iloc[0, 0]],
-    ], columns=["Fact", "Type", "Grain", "Rows (after R2)"])
-    table(ws, grain, 42, widths=[28, 22, 62, 16], fmt={"Rows (after R2)": "#,##0"})
+        ["FactInventorySnapshot", "periodic snapshot", "Every row of this fact table is one lot in one warehouse on one day.", dk("SELECT count(*) FROM dwh.fact_inventory_snapshot").iloc[0, 0]],
+        ["FactManufacturingBatch", "accumulating snapshot", "Every row of this fact table is one manufacturing order. Its dates are filled in as they happen.", dk("SELECT count(*) FROM dwh.fact_manufacturing_batch").iloc[0, 0]],
+        ["FactInboundDelivery", "transaction", "Every row of this fact table is one line of a shipment from a plant to a warehouse.", dk("SELECT count(*) FROM dwh.fact_inbound_delivery").iloc[0, 0]],
+    ], columns=["Fact", "Type", "Grain (what one row means)", "Rows (after R2)"])
+    table(ws, grain, 42, widths=[28, 22, 84, 16], fmt={"Rows (after R2)": "#,##0"})
 
     # ---------------------------------------------------------------- Dimensions
     ws = wb.create_sheet("Dimensions")
@@ -561,7 +561,7 @@ def dwh_workbook():
     ws = wb.create_sheet("Assumptions")
     title(ws, "Assumptions", width=3)
     a = pd.DataFrame([
-        ["Grain of the snapshot fact", "warehouse lot x day, exactly as provided in 04 - keeps FEFO, expiry and lot-level drill-through possible"],
+        ["Grain of the snapshot fact", "every row is one lot in one warehouse on one day, exactly as provided in 04 - keeps FEFO, expiry and lot-level drill-through possible"],
         ["Missing day for a warehouse x medicine", "no lot rows = zero stock that day (gap-free calendar in gold.inv_daily), so stockouts between receipts are visible"],
         ["Daily demand (status)", "average daily shipped packs over the last 28 days, per warehouse x medicine"],
         ["Planning demand (orders, transfers, write-off)", "average over in-stock days of the last 90 days: an empty shelf ships nothing, so the 28-day average falls during a stockout and understates the need"],
