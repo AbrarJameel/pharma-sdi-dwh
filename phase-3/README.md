@@ -3,6 +3,8 @@
 > **Phase 3 folder** – the full pipeline (sales mart, inventory mart) **plus the traceability mart**, refreshed twice.
 > Run everything from inside this folder (`cd phase-3`). Phase 2 is in [`../phase-2`](../phase-2).
 
+> **Bonus part (all marts combined):** [`../phase-4`](../phase-4) – report, Excel, dashboards 20 and 21.
+
 **Goal:** regulatory compliance, cold-chain integrity of every batch, and alarms when a limit is broken. Inputs: `03` deliveries,
 `04` warehouse stock, `07` sensor readings (+ conformed DimMedicine, DimVehicle, DimDevice).
 

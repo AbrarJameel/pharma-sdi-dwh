@@ -32,10 +32,19 @@ Phase 1 through DimMedicine and DimDate (stockout vs overstock, near-expiry risk
 
 Phase 3 builds on Phase 2: it links every temperature alarm to the lots in the room or on the trip, and shows how well the carriers deliver.
 
+## Phase 4 (bonus) — Enterprise Fact Constellation
+
+| Folder | Scope | Report | Excel | Dashboards |
+|---|---|---|---|---|
+| [**phase-4**](phase-4) | All three marts joined into one inventory plan, refreshed twice. Master workflow with cross-mart sensors, SLA monitoring, retry policies and a 24/7 multi-threaded simulation | [Phase.4.Bonus.Report.pdf](phase-4/docs/Phase.4.Bonus.Report.pdf) | [Phase.4.Bonus.Excel.xlsx](phase-4/docs/Phase.4.Bonus.Excel.xlsx) | Grafana 20 (360° inventory) and 21 (data platform) |
+
+The bonus of Phase 3: only stock that stayed cold counts, transfers come before new orders, and patients come first.
+
 ## Run a milestone or phase
 1. Copy the 7 dataset CSVs into `<folder>/data/source/` (git-ignored, too large for GitHub).
-2. `cd phase-3` (or `phase-2`, `milestone-2`, `milestone-1`), then `copy .env.example .env` and `docker compose up -d --build`.
+2. `cd phase-4` (or `phase-3`, `phase-2`, `milestone-2`, `milestone-1`), then `copy .env.example .env` and `docker compose up -d --build`.
 3. Airflow http://localhost:8080 · Grafana http://localhost:3000 (both admin/admin).
 4. Trigger `sdi_99_master_refresh` with `{"refresh_no": 0}`, then `1`, then `2`.
+   Phase 4 uses its own master DAG `ent_99_enterprise_master` and its own ports (see [phase-4/README.md](phase-4/README.md)).
 
 Run one folder at a time: all use ports 8080 / 5432 / 3000. Full instructions are in each folder's README.
